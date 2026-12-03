@@ -2,8 +2,56 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import type { PeepColorMode, PeepsAtlas } from "@/lib/bustCrowdPeep";
-import { WinterSnowCanvas } from "@/components/ui/WinterSnowCanvas";
 import { isWinterThemeActive } from "@/lib/seasonalTheme";
+
+interface BootSnowFlake {
+  x: number;
+  y: number;
+  size: number;
+  speedY: number;
+  swayAmp: number;
+  swayFreq: number;
+  phase: number;
+  angle: number;
+  spin: number;
+  opacity: number;
+}
+
+function buildBootSnowSprite(sizePx = 20): HTMLCanvasElement {
+  const sprite = document.createElement("canvas");
+  const dpr = 2;
+  sprite.width = sizePx * dpr;
+  sprite.height = sizePx * dpr;
+  const ctx = sprite.getContext("2d");
+  if (!ctx) return sprite;
+
+  ctx.scale(dpr, dpr);
+  const c = sizePx / 2;
+  const r = sizePx * 0.42;
+  ctx.translate(c, c);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "rgba(150, 166, 184, 0.72)";
+  ctx.lineWidth = Math.max(1.05, sizePx * 0.085);
+
+  for (let i = 0; i < 6; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 3);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -r);
+    ctx.stroke();
+    const b1 = r * 0.62;
+    const arm1 = r * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(-arm1, -(b1 + arm1 * 0.75));
+    ctx.lineTo(0, -b1);
+    ctx.lineTo(arm1, -(b1 + arm1 * 0.75));
+    ctx.stroke();
+    ctx.restore();
+  }
+  return sprite;
+}
 
 const SHEET_COLS = 15;
 const SHEET_ROWS = 7;
@@ -375,13 +423,19 @@ export function PeepsBootScreen({
     let stageDpr = 1;
     const applyStageSize = () => {
       // Cap DPR at 1.5 so 3x Retina devices don't burn 4x fill-rate during startup.
-      stageDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
       const h = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
-      canvas.width = Math.round(w * stageDpr);
-      canvas.height = Math.round(h * stageDpr);
-      ctx.setTransform(stageDpr, 0, 0, stageDpr, 0, 0);
+      const nextCW = Math.round(w * nextDpr);
+      const nextCH = Math.round(h * nextDpr);
       const prev = stageRef.current;
+      if (canvas.width === nextCW && canvas.height === nextCH && prev.w === w && prev.h === h && stageDpr === nextDpr) {
+        return;
+      }
+      stageDpr = nextDpr;
+      canvas.width = nextCW;
+      canvas.height = nextCH;
+      ctx.setTransform(stageDpr, 0, 0, stageDpr, 0, 0);
       const prevW = prev.w || w;
       stageRef.current = { w, h };
       // Re-scale every bust to the new stage and keep it grounded.
@@ -407,10 +461,36 @@ export function PeepsBootScreen({
     resizeObserver.observe(canvas);
     window.addEventListener("resize", applyStageSize);
 
+    // Lightweight unified snow flakes rendered directly inside the single boot rAF loop
+    // (eliminates a second full-screen canvas + ResizeObserver + teardown on dismiss).
+    const winterActive = isWinterThemeActive() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const snowSprite = winterActive ? buildBootSnowSprite(20) : null;
+    const initW = stageRef.current.w || window.innerWidth;
+    const initH = stageRef.current.h || window.innerHeight;
+    const flakeCount = initW < 640 ? 16 : 22;
+    const snowFlakes: BootSnowFlake[] = snowSprite
+      ? Array.from({ length: flakeCount }, (_, i) => {
+          const hero = i % 5 === 0;
+          return {
+            x: Math.random() * initW,
+            y: Math.random() * initH,
+            size: hero ? 14 + Math.random() * 4 : 7.5 + Math.random() * 3.5,
+            speedY: hero ? 24 + Math.random() * 8 : 14 + Math.random() * 6,
+            swayAmp: 7 + Math.random() * 9,
+            swayFreq: 0.55 + Math.random() * 0.45,
+            phase: Math.random() * Math.PI * 2,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.4,
+            opacity: hero ? 0.52 : 0.36,
+          };
+        })
+      : [];
+
     const render = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const elapsed = (now - startTime) / 1000;
+      const tSec = now / 1000;
 
       const { w, h } = stageRef.current;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -421,6 +501,32 @@ export function PeepsBootScreen({
         dismissingRef.current = true;
         setDismissing(true);
         setTimeout(() => onCompleteRef.current?.(), 540);
+      }
+
+      if (snowSprite && snowFlakes.length > 0 && !dismissingRef.current) {
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const f = snowFlakes[i];
+          f.y += f.speedY * dt;
+          f.angle += f.spin * dt;
+          if (f.y - f.size > h) {
+            f.y = -f.size;
+            f.x = Math.random() * w;
+          }
+          const drawX = f.x + Math.sin(tSec * f.swayFreq + f.phase) * f.swayAmp;
+          const cos = Math.cos(f.angle);
+          const sin = Math.sin(f.angle);
+          ctx.globalAlpha = f.opacity;
+          ctx.setTransform(
+            stageDpr * cos,
+            stageDpr * sin,
+            -stageDpr * sin,
+            stageDpr * cos,
+            stageDpr * drawX,
+            stageDpr * f.y
+          );
+          ctx.drawImage(snowSprite, -f.size * 0.5, -f.size * 0.5, f.size, f.size);
+        }
+        ctx.globalAlpha = 1;
       }
 
       const bakedImg = bakedImgRef.current;
@@ -521,32 +627,22 @@ export function PeepsBootScreen({
         mobilePreview
           ? "absolute left-1/2 top-1/2 h-[760px] max-h-[92dvh] w-[390px] max-w-[94vw] -translate-x-1/2 -translate-y-1/2 rounded-[2.5rem] border-[10px] border-[#181615] shadow-2xl"
           : "fixed inset-0"
-      } bg-[#FAF7F2] z-[100] flex flex-col items-center justify-between select-none overflow-hidden transition-opacity duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-opacity ${
+      } ${winter ? "bg-[#ECEFF2]" : "bg-[#FAF7F2]"} z-[100] flex flex-col items-center justify-between select-none overflow-hidden transition-opacity duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-opacity ${
         dismissing ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      {/* Static Oslo map backdrop softly visible beneath Warm Oat from frame 0 */}
+      {/* Pre-baked seasonal Oslo map backdrop visible cleanly from frame 0 (zero CSS filters) */}
       <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/boot/oslo-map-backdrop.webp"
+          src={winter ? "/boot/oslo-map-backdrop-winter.webp" : "/boot/oslo-map-backdrop.webp"}
           alt=""
           decoding="sync"
           fetchPriority="high"
-          className={`w-full h-full object-cover ${
-            winter
-              ? "opacity-[0.28] saturate-[0.75] brightness-[0.97] hue-rotate-[6deg]"
-              : "opacity-[0.26]"
-          }`}
+          className={`w-full h-full object-cover ${winter ? "opacity-[0.42]" : "opacity-[0.26]"}`}
         />
-        <div className={`absolute inset-0 ${winter ? "bg-[#F4F6F9]/52" : "bg-[#FAF7F2]/55"}`} />
+        <div className={`absolute inset-0 ${winter ? "bg-[#EEF2F6]/36" : "bg-[#FAF7F2]/55"}`} />
       </div>
-
-      {winter && (
-        <div aria-hidden="true" className="absolute inset-0 z-[5] pointer-events-none">
-          <WinterSnowCanvas variant="oat" paused={dismissing} />
-        </div>
-      )}
 
       <style>{`
         @keyframes smakr-toon-pop {
@@ -580,28 +676,44 @@ export function PeepsBootScreen({
           <span
             className={`font-comico ${
               mobilePreview ? "text-6xl" : "text-6xl sm:text-7xl md:text-8xl"
-            } tracking-wide text-[#e84a27] drop-shadow-[0_4px_0_rgba(43,24,16,0.14)]`}
+            } tracking-[0.06em] text-[#e84a27] drop-shadow-[0_4px_0_rgba(43,24,16,0.14)]`}
+            style={{
+              WebkitTextStroke: "0.042em currentColor",
+              paintOrder: "stroke fill",
+            }}
           >
             SMAKR
           </span>
         </div>
       </div>
 
-      {/* Main Marching Crowd Canvas (Skiper 39) with soft left/right edge fade */}
+      {/* Main Marching Crowd Canvas (Skiper 39) */}
       <canvas
         ref={canvasRef}
-        style={{
-          maskImage:
-            "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
-        }}
         className={`relative z-10 w-full h-full block touch-none pointer-events-none transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] ${
           dismissing
             ? "opacity-0 translate-y-6"
             : atlasReady
             ? "opacity-100 translate-y-0"
             : "opacity-0 translate-y-2"
+        }`}
+      />
+
+      {/* Static left/right edge fade strips (GPU composited without per-frame canvas mask) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-y-0 left-0 w-[10%] z-[15] ${
+          winter
+            ? "bg-gradient-to-r from-[#ECEFF2]/85 to-transparent"
+            : "bg-gradient-to-r from-[#FAF7F2]/90 to-transparent"
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-y-0 right-0 w-[10%] z-[15] ${
+          winter
+            ? "bg-gradient-to-l from-[#ECEFF2]/85 to-transparent"
+            : "bg-gradient-to-l from-[#FAF7F2]/90 to-transparent"
         }`}
       />
 

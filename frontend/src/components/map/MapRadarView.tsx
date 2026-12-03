@@ -508,7 +508,7 @@ function createAquarellePinElement(
 
   const winterGlowHtml =
     isWinterThemeActive() && !isFreshBatch
-      ? `<span aria-hidden="true" style="position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:9999px;background:rgba(245,158,11,0.16);box-shadow:0 0 12px 3px rgba(232,74,39,0.28);pointer-events:none;z-index:0;"></span>`
+      ? `<span aria-hidden="true" style="position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:9999px;background:rgba(245,158,11,0.14);border:1.5px solid rgba(232,74,39,0.28);pointer-events:none;z-index:0;"></span>`
       : "";
 
   const haloHtml = isFreshBatch
@@ -623,6 +623,69 @@ function createAquarellePinElement(
   return root;
 }
 
+/** Isolated snow layer so map move / card selection pause never re-renders MapRadarView. */
+function MapSnowOverlay({
+  isBooting,
+  viewMode,
+  isDesktopViewport,
+  mapInstanceRef,
+  isMapReady,
+}: {
+  isBooting: boolean;
+  viewMode: string;
+  isDesktopViewport: boolean;
+  mapInstanceRef: React.RefObject<maplibregl.Map | null>;
+  isMapReady: boolean;
+}) {
+  const hasSelectedVenue = useCityPulseStore((state) => Boolean(state.selectedVenue));
+  const [isMoving, setIsMoving] = useState(false);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!isMapReady || !map) return;
+
+    let idleTimer: number | null = null;
+    const onMoveStart = () => {
+      if (idleTimer !== null) {
+        window.clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+      setIsMoving(true);
+    };
+    const onMoveEnd = () => {
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        idleTimer = null;
+        setIsMoving(false);
+      }, 220);
+    };
+
+    map.on("movestart", onMoveStart);
+    map.on("moveend", onMoveEnd);
+    return () => {
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+      map.off("movestart", onMoveStart);
+      map.off("moveend", onMoveEnd);
+    };
+  }, [isMapReady, mapInstanceRef]);
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[4]">
+      <WinterSnowCanvas
+        variant="map"
+        targetFps={28}
+        paused={
+          Boolean(isBooting) ||
+          viewMode === "feed" ||
+          (!isDesktopViewport && viewMode !== "map") ||
+          hasSelectedVenue ||
+          isMoving
+        }
+      />
+    </div>
+  );
+}
+
 export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
@@ -663,6 +726,19 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
   const flyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMapReadyRef = useRef(false);
   const [isMapReady, setIsMapReady] = useState(false);
+  const pendingMarkerAttachRef = useRef(false);
+  const flushMarkersRef = useRef<(() => void) | null>(null);
+
+  // Flush queued marker attachment immediately once boot dismissal finishes so
+  // DOM pin creation never competes with the Peeps march animation.
+  useEffect(() => {
+    if (isBooting || !pendingMarkerAttachRef.current) return;
+    pendingMarkerAttachRef.current = false;
+    const raf = requestAnimationFrame(() => {
+      flushMarkersRef.current?.();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [isBooting]);
   // Future Map Filter slot
   const [isMapFilterOpen, setIsMapFilterOpen] = useState(false);
   void isMapFilterOpen;
@@ -1463,33 +1539,27 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
       containerResizeObserver.observe(mapContainer.current);
     }
 
-    // Attach marker DOM only when the main thread is idle (and defer ~300ms while
-    // PeepsBootScreen is popping in so MapLibre tiles paint behind the translucent
-    // boot veil while boot rAF stays locked at 60fps).
-    let markerBootTimer: number | null = null;
+    // Attach marker DOM cleanly only after PeepsBootScreen has dismissed so DOM
+    // pin creation never competes with the boot crowd march.
     const attachMarkers = () => {
       renderMarkers();
       renderWeeklyMarker();
     };
+    flushMarkersRef.current = attachMarkers;
     const scheduleMarkerAttachment = () => {
-      const runWhenIdle = () => {
-        const ric = (
-          window as unknown as {
-            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-          }
-        ).requestIdleCallback;
-        if (typeof ric === "function") ric(attachMarkers, { timeout: 400 });
-        else requestAnimationFrame(attachMarkers);
-      };
       if (isBootingRef.current) {
-        if (markerBootTimer !== null) window.clearTimeout(markerBootTimer);
-        markerBootTimer = window.setTimeout(() => {
-          markerBootTimer = null;
-          runWhenIdle();
-        }, 300);
+        pendingMarkerAttachRef.current = true;
         return;
       }
-      runWhenIdle();
+      requestAnimationFrame(attachMarkers);
+    };
+
+    let winterPaletteAppliedStyle: unknown = null;
+    const ensureWinterPalette = () => {
+      const styleObj = map.getStyle();
+      if (!styleObj || winterPaletteAppliedStyle === styleObj) return;
+      winterPaletteAppliedStyle = styleObj;
+      applyWinterMapPalette(map);
     };
 
     // Guarded resize: `map.resize()` can synchronously re-enter `moveend`, which
@@ -1514,19 +1584,16 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
     map.on("load", () => {
       isMapReadyRef.current = true;
       setIsMapReady(true);
-      applyWinterMapPalette(map);
+      ensureWinterPalette();
       safeResize();
       scheduleMarkerAttachment();
       // Catch a late layout pass (mobile browser chrome / sheet settling).
       requestAnimationFrame(() => safeResize());
     });
 
-    map.on("styledata", () => {
-      map.triggerRepaint();
-    });
-
     map.on("style.load", () => {
-      applyWinterMapPalette(map);
+      winterPaletteAppliedStyle = null;
+      ensureWinterPalette();
       if (!isMapReadyRef.current) return;
       safeResize();
       scheduleMarkerAttachment();
@@ -1679,7 +1746,6 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
 
     return () => {
       window.removeEventListener("resize", handleResize);
-      if (markerBootTimer !== null) window.clearTimeout(markerBootTimer);
       if (flyTimerRef.current) clearTimeout(flyTimerRef.current);
       if (weeklyMascotRevealTimerRef.current !== null) {
         window.clearTimeout(weeklyMascotRevealTimerRef.current);
@@ -1707,6 +1773,10 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
 
   // 2. Re-render / filter markers when venues or any active store filter changes (selection decoupled)
   useEffect(() => {
+    if (isBootingRef.current) {
+      pendingMarkerAttachRef.current = true;
+      return;
+    }
     renderMarkers();
     renderWeeklyMarker();
   }, [
@@ -2672,14 +2742,15 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
         }}
       />
 
-      {/* Frosted Map Snowfall Canvas (pauses when covered by mobile Feed or during boot) */}
+      {/* Frosted Map Snowfall Canvas (pauses during boot, feed, pan/zoom, or active card swipe) */}
       {winter && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[4]">
-          <WinterSnowCanvas
-            variant="map"
-            paused={Boolean(isBooting) || viewMode === "feed" || (!isDesktopViewport && viewMode !== "map")}
-          />
-        </div>
+        <MapSnowOverlay
+          isBooting={Boolean(isBooting)}
+          viewMode={viewMode}
+          isDesktopViewport={isDesktopViewport}
+          mapInstanceRef={mapInstance}
+          isMapReady={isMapReady}
+        />
       )}
 
       {/* Soft top & bottom page-cream hues feathering lightly into the floating

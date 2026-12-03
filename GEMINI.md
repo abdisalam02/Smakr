@@ -6,8 +6,8 @@ Canonical rules file. `AGENTS.md` points here; `CLAUDE.md` imports this file.
 ## 0. Start every task here
 1. Read `docs/STATE.md`, then `docs/ARCHITECTURE.md`. `docs/AGENT_BRIEF.md` is the detailed contract.
 2. Open files strictly by line range. Never read a file over 500 lines whole.
-3. Verify from `frontend/` with `npx tsc --noEmit`. Security changes also run `npm run test:security`.
-4. Update `docs/STATE.md` (max 5 lines). Older history lives in `docs/archive/` and is not read.
+3. Verify from `frontend/` with `npm run verify` (`npx tsc --noEmit` + `test:security` + `test:perf`).
+4. Update `docs/STATE.md` (max 5 lines), and log any major boot/map/canvas/UI impact in `docs/PERFORMANCE_LOG.md`. Older history lives in `docs/archive/` and is not read.
 
 | File | Read when |
 |---|---|
@@ -15,6 +15,7 @@ Canonical rules file. `AGENTS.md` points here; `CLAUDE.md` imports this file.
 | `docs/ARCHITECTURE.md` | always, second |
 | `docs/AGENT_BRIEF.md` | hard boundaries and active paths |
 | `docs/DESIGN.md` | any UI, colour, type, card, or avatar change |
+| `docs/PERFORMANCE_LOG.md` | **before & after** any boot, map, canvas, animation, or major UI change |
 | `docs/MASCOT_SVG_EDITING_PLAYBOOK.md` | **always first** for mascot/SVG edits & new styles (living rules) |
 | `docs/MASCOT_SVG_FIX_GUIDE.md` | low-level Blush Pro `evenodd` subpath math |
 | `docs/FOOD_ICON_FACTORY_GUIDE.md` | food icon pipeline & vectorizing |

@@ -10,6 +10,7 @@ import { fetchCurrentUserServer } from "@/lib/supabase/serverData";
 import { GlobalModalsHost } from "@/components/ui/GlobalModalsHost";
 import { ToastBanner } from "@/components/ui/ToastBanner";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
+import { WINTER_THEME_ENABLED } from "@/lib/seasonalTheme";
 
 // The root layout reads the auth session (cookies) to SSR the header, so every
 // route is rendered on demand — declare it explicitly to avoid static-generation
@@ -70,7 +71,12 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="preload" as="image" href="/boot/oslo-map-backdrop.webp" fetchPriority="high" />
+        <link
+          rel="preload"
+          as="image"
+          href={WINTER_THEME_ENABLED ? "/boot/oslo-map-backdrop-winter.webp" : "/boot/oslo-map-backdrop.webp"}
+          fetchPriority="high"
+        />
         <link rel="preload" as="image" href="/boot/peeps-atlas-baked.webp" fetchPriority="high" />
         <link rel="preconnect" href="https://api.maptiler.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://api.maptiler.com" />

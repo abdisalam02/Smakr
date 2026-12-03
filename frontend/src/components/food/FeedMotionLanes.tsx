@@ -815,9 +815,11 @@ export function PopupRadarDeck({
 
     const timer = window.setInterval(() => {
       if (
+        document.hidden ||
         !isInViewRef.current ||
         isInteractingRef.current ||
-        Date.now() < pauseAutoUntilRef.current
+        Date.now() < pauseAutoUntilRef.current ||
+        Boolean(stageWrapRef.current?.closest('[aria-hidden="true"]'))
       ) {
         return;
       }

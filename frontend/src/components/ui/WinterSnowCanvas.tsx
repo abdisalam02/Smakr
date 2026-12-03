@@ -7,6 +7,8 @@ interface WinterSnowCanvasProps {
   variant?: "map" | "oat";
   /** Pauses rAF loop (e.g., when mobile Feed covers the map). */
   paused?: boolean;
+  /** Frame-rate cap for ambient snowfall so map pans & card swipes keep full 60fps headroom. */
+  targetFps?: number;
   className?: string;
 }
 
@@ -92,11 +94,21 @@ function buildCrystalSprite(sizePx: number, variant: "map" | "oat"): HTMLCanvasE
 export function WinterSnowCanvas({
   variant = "map",
   paused = false,
+  targetFps = 30,
   className = "",
 }: WinterSnowCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pausedRef = useRef(paused);
+  const fpsRef = useRef(targetFps);
+  const scheduleRef = useRef<(() => void) | null>(null);
+  const stopRef = useRef<(() => void) | null>(null);
   pausedRef.current = paused;
+  fpsRef.current = Math.max(12, Math.min(60, targetFps));
+
+  useEffect(() => {
+    if (paused) stopRef.current?.();
+    else scheduleRef.current?.();
+  }, [paused]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -110,21 +122,29 @@ export function WinterSnowCanvas({
     const spriteSm = buildCrystalSprite(20, variant);
     const spriteLg = buildCrystalSprite(32, variant);
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let width = Math.max(1, canvas.clientWidth || window.innerWidth);
     let height = Math.max(1, canvas.clientHeight || window.innerHeight);
+    let dpr = width < 640 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = Math.max(1, canvas.clientWidth || window.innerWidth);
-      height = Math.max(1, canvas.clientHeight || window.innerHeight);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const nextW = Math.max(1, canvas.clientWidth || window.innerWidth);
+      const nextH = Math.max(1, canvas.clientHeight || window.innerHeight);
+      const nextDpr = nextW < 640 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+      const nextCW = Math.round(nextW * nextDpr);
+      const nextCH = Math.round(nextH * nextDpr);
+      if (canvas.width === nextCW && canvas.height === nextCH && width === nextW && height === nextH && dpr === nextDpr) {
+        return;
+      }
+      dpr = nextDpr;
+      width = nextW;
+      height = nextH;
+      canvas.width = nextCW;
+      canvas.height = nextCH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
 
-    const flakeCount = width < 640 ? 26 : 34;
+    const flakeCount = width < 640 ? 22 : 30;
     const flakes: Flake[] = Array.from({ length: flakeCount }, (_, i) => {
       // 3 depth/size tiers matching inspo: tiny dust crystals, mid flakes, and a few crisp hero flakes
       const tier = i % 10 === 0 ? 2 : i % 3 === 0 ? 1 : 0;
@@ -172,12 +192,19 @@ export function WinterSnowCanvas({
       rafId = null;
       if (pausedRef.current || document.hidden) return;
 
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const minIntervalMs = 1000 / fpsRef.current;
+      const elapsedMs = now - last;
+      if (elapsedMs < minIntervalMs) {
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+
+      const dt = Math.min(0.08, elapsedMs / 1000);
       last = now;
       const t = now / 1000;
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
@@ -189,16 +216,23 @@ export function WinterSnowCanvas({
         }
         const drawX = f.x + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp;
         const sprite = f.size > 12.5 ? spriteLg : spriteSm;
+        const cos = Math.cos(f.angle);
+        const sin = Math.sin(f.angle);
 
-        ctx.save();
         ctx.globalAlpha = f.opacity;
-        ctx.translate(drawX, f.y);
-        ctx.rotate(f.angle);
+        ctx.setTransform(dpr * cos, dpr * sin, -dpr * sin, dpr * cos, dpr * drawX, dpr * f.y);
         ctx.drawImage(sprite, -f.size * 0.5, -f.size * 0.5, f.size, f.size);
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
 
       rafId = requestAnimationFrame(step);
+    };
+
+    const stop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     };
 
     const schedule = () => {
@@ -207,27 +241,26 @@ export function WinterSnowCanvas({
       rafId = requestAnimationFrame(step);
     };
 
+    scheduleRef.current = schedule;
+    stopRef.current = stop;
+
     const onVisibility = () => {
-      if (document.hidden) {
-        if (rafId !== null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-      } else {
-        schedule();
-      }
+      if (document.hidden) stop();
+      else schedule();
     };
 
     document.addEventListener("visibilitychange", onVisibility);
     schedule();
 
     return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      stop();
+      scheduleRef.current = null;
+      stopRef.current = null;
       ro?.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [variant, paused]);
+  }, [variant]);
 
   return (
     <canvas

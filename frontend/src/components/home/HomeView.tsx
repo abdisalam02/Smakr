@@ -29,6 +29,7 @@ import { useSyncAppData } from "@/hooks/useSyncAppData";
 import { FOOD_CATEGORIES } from "@/lib/foodCategories";
 import { SmakrSIcon } from "@/components/ui/SmakrSIcon";
 import { PeepsBootScreen } from "@/components/ui/PeepsBootScreen";
+import { WINTER_THEME_ENABLED } from "@/lib/seasonalTheme";
 import { motion, AnimatePresence } from "motion/react";
 import { Utensils } from "lucide-react";
 import type { FoodPost, Venue, WeeklyPick } from "@/types";
@@ -126,19 +127,20 @@ const MapRadarView = dynamic(
     loading: () => (
       <div
         aria-hidden
-        className="w-full h-full relative overflow-hidden bg-[#EFECE4]"
+        className={`w-full h-full relative overflow-hidden ${
+          WINTER_THEME_ENABLED ? "bg-[#ECEFF2]" : "bg-[#EFECE4]"
+        }`}
         style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(43,24,16,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(43,24,16,0.035) 1px, transparent 1px)",
+          backgroundImage: WINTER_THEME_ENABLED
+            ? "linear-gradient(to right, rgba(24,22,21,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,22,21,0.03) 1px, transparent 1px)"
+            : "linear-gradient(to right, rgba(43,24,16,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(43,24,16,0.035) 1px, transparent 1px)",
           backgroundSize: "48px 48px",
         }}
       >
         <div
-          className="absolute inset-0 opacity-45"
-          style={{
-            background:
-              "radial-gradient(circle at 62% 58%, rgba(169,207,226,0.38) 0%, rgba(169,207,226,0) 42%)",
-          }}
+          className={`absolute inset-0 ${
+            WINTER_THEME_ENABLED ? "bg-[#B4C8DC]/20" : "bg-[#A9CFE2]/15"
+          }`}
         />
       </div>
     ),
@@ -171,18 +173,26 @@ export function HomeView({
   initialSpotSlug?: string;
 }) {
   // Original boot-over-background flow: PeepsBootScreen renders immediately on
-  // frame 0 while the real page + MapLibre initialize underneath, and is
-  // bypassed on direct ?spot= share links or ?boot=0.
+  // frame 0 while the real page + MapLibre initialize underneath after first
+  // crowd paint, and is bypassed on direct ?spot= share links or ?boot=0.
   const [showBoot, setShowBoot] = useState(() => !hasPlayedBootThisLoad && !bypassBoot);
-  const [mapMountReady, setMapMountReady] = useState(true);
+  const [mapMountReady, setMapMountReady] = useState(() => hasPlayedBootThisLoad || bypassBoot);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [mobileFeedHidden, setMobileFeedHidden] = useState(false);
   const urlCampaignInitRef = useRef(false);
   const spotDeepLinkAppliedRef = useRef(false);
+  const mapMountYieldRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (mapMountReady) return;
-    const fallbackTimer = window.setTimeout(() => setMapMountReady(true), 150);
-    return () => window.clearTimeout(fallbackTimer);
+    const fallbackTimer = window.setTimeout(() => setMapMountReady(true), 420);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      if (mapMountYieldRef.current !== null) {
+        window.clearTimeout(mapMountYieldRef.current);
+        mapMountYieldRef.current = null;
+      }
+    };
   }, [mapMountReady]);
 
   // Seed the store from the server-prefetched payload in a layout effect: it
@@ -294,6 +304,17 @@ export function HomeView({
     const raf = requestAnimationFrame(() => map.resize());
     return () => cancelAnimationFrame(raf);
   }, [viewMode, isDesktop]);
+
+  // After mobile Feed finishes sliding off-screen, suspend its paint/compositor cost
+  // while keeping the DOM mounted for 0ms instant navigation back to Feed.
+  useEffect(() => {
+    if (isDesktop || viewMode !== "map") {
+      setMobileFeedHidden(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setMobileFeedHidden(true), 260);
+    return () => window.clearTimeout(timer);
+  }, [isDesktop, viewMode]);
 
   // Deep linking: ?tab=popups / ?campaign=popups / ?view= / ?sheet= (once on mount)
   // and ?spot=<id-or-slug> auto-selects, flies, & opens VenueBottomSheet
@@ -1232,9 +1253,19 @@ export function HomeView({
         <PeepsBootScreen
           colorMode="colorized"
           crowdCount={46}
-          onAtlasReady={() => setMapMountReady(true)}
+          onAtlasReady={() => {
+            if (mapMountReady || mapMountYieldRef.current !== null) return;
+            mapMountYieldRef.current = window.setTimeout(() => {
+              mapMountYieldRef.current = null;
+              setMapMountReady(true);
+            }, 160);
+          }}
           onComplete={() => {
             hasPlayedBootThisLoad = true;
+            if (mapMountYieldRef.current !== null) {
+              window.clearTimeout(mapMountYieldRef.current);
+              mapMountYieldRef.current = null;
+            }
             setMapMountReady(true);
             setShowBoot(false);
           }}
@@ -1416,7 +1447,7 @@ export function HomeView({
 
         {/* Bottom-of-Map Neighborhood Dock + Spot Cards */}
         <div
-          className={`absolute left-0 right-0 z-20 pointer-events-auto transition-all duration-[220ms] ${
+          className={`absolute left-0 right-0 z-20 pointer-events-auto transition-[transform,opacity] duration-[220ms] ${
             viewMode === "map"
               ? "opacity-100 translate-y-0"
               : "opacity-0 translate-y-4 pointer-events-none"
@@ -1437,19 +1468,19 @@ export function HomeView({
       {!isDesktop && (
         <div
           aria-hidden={viewMode === "map"}
+          style={mobileFeedHidden ? { contentVisibility: "hidden", visibility: "hidden" } : undefined}
           className={`lg:hidden fixed inset-0 bg-[#FAF7F2] dark:bg-[#181615] z-30 overflow-hidden flex flex-col will-change-transform w-full max-w-[100vw] transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             viewMode === "map"
               ? "-translate-x-full opacity-0 pointer-events-none shadow-none"
               : "translate-x-0 opacity-100 pointer-events-auto shadow-2xl"
           }`}
         >
-          {/* Scroll-reactive Warm Oat frosted veil behind header & filter bar so cards
-              feather gently instead of peeking sharply between floating pills. */}
+          {/* Scroll-reactive Warm Oat veil behind header & filter bar (zero blur/mask cost) */}
           <div
             ref={mobileTopVeilRef}
             aria-hidden="true"
             style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-x-0 top-0 h-[118px] z-[15] bg-gradient-to-b from-[#FAF7F2]/85 via-[#FAF7F2]/55 to-transparent dark:from-[#181615]/85 dark:via-[#181615]/55 backdrop-blur-[4px] [mask-image:linear-gradient(to_bottom,black_48%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_48%,transparent_100%)] transition-opacity duration-150"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[112px] z-[15] bg-gradient-to-b from-[#FAF7F2]/95 via-[#FAF7F2]/75 to-transparent dark:from-[#181615]/95 dark:via-[#181615]/75 transition-opacity duration-150"
           />
 
           {/* Warm Oat fill behind logo/Sign In gap ONLY while filter dropdown is expanded */}

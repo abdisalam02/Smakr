@@ -93,14 +93,14 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
       {/* Warm-oat frosted bar, revealed once the feed is scrolled so swimlane
           titles can never bleed behind the logo or account pill. */}
       <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-3">
-        {/* Top-Left Pill: Warm-oat translucent capsule so top map hue seeps in */}
+        {/* Top-Left Pill: Warm-oat translucent capsule */}
         <div className="flex items-center gap-3 pointer-events-auto shrink-0">
-          <div className="relative bg-[#FAF7F2]/55 dark:bg-stone-900/50 backdrop-blur-md shadow-xs border border-[#181615]/[0.07] dark:border-white/10 rounded-full px-3.5 py-1.5 hover:bg-[#FAF7F2]/75 dark:hover:bg-stone-900/65 transition-all">
+          <div className="relative bg-[#FAF7F2]/94 dark:bg-stone-900/92 shadow-xs border border-[#181615]/[0.07] dark:border-white/10 rounded-full px-3.5 py-1.5 hover:bg-[#FAF7F2] dark:hover:bg-stone-900 transition-colors">
             {winter && (
               <svg
                 aria-hidden="true"
                 viewBox="0 0 92 14"
-                className="pointer-events-none absolute -top-[4.5px] left-2.5 w-[72px] h-[11px] drop-shadow-[0_1px_1px_rgba(24,22,21,0.1)]"
+                className="pointer-events-none absolute -top-[4.5px] left-2.5 w-[72px] h-[11px]"
               >
                 <path
                   d="M 4 8 C 8 2, 18 1, 28 5 C 34 7, 38 3, 48 2.5 C 58 2, 66 6, 74 4.5 C 80 3.5, 86 5.5, 88 8.5 C 85 10.5, 79 9.5, 75 11.5 C 71 13, 66 9.5, 58 10.5 C 50 11.5, 44 8.5, 36 10.5 C 28 12.5, 22 9, 14 10 C 9 10.5, 5 9.5, 4 8 Z"
@@ -123,7 +123,7 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#FAF7F2]/65 dark:bg-stone-900/70 backdrop-blur-md shadow-xs border border-[#181615]/[0.08] dark:border-white/10 hover:bg-[#FAF7F2]/85 dark:hover:bg-stone-900/85 transition-all active:scale-95"
+                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#FAF7F2]/94 dark:bg-stone-900/92 shadow-xs border border-[#181615]/[0.08] dark:border-white/10 hover:bg-[#FAF7F2] dark:hover:bg-stone-900 transition-transform active:scale-95"
                 title="Account menu"
               >
                 <span className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center overflow-hidden ring-1 ring-black/5 shrink-0">
@@ -285,7 +285,7 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
             </div>
           ) : !isAuthResolved ? (
             <div
-              className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#FAF7F2]/55 dark:bg-stone-900/50 backdrop-blur-md shadow-xs border border-[#181615]/[0.07] dark:border-white/10 animate-pulse"
+              className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#FAF7F2]/94 dark:bg-stone-900/92 shadow-xs border border-[#181615]/[0.07] dark:border-white/10 animate-pulse"
               aria-label="Loading account"
             >
               <span className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-700" />
@@ -294,7 +294,7 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
           ) : (
             <button
               onClick={() => setIsAuthModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF7F2]/55 dark:bg-stone-900/50 backdrop-blur-md shadow-xs border border-[#181615]/[0.07] dark:border-white/10 hover:bg-[#FAF7F2]/75 dark:hover:bg-stone-900/65 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF7F2]/94 dark:bg-stone-900/92 shadow-xs border border-[#181615]/[0.07] dark:border-white/10 hover:bg-[#FAF7F2] dark:hover:bg-stone-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors active:scale-95"
             >
               Sign In
             </button>

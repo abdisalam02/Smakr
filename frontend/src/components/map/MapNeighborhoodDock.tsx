@@ -427,7 +427,7 @@ const SpotlightCard = React.memo(function SpotlightCard({
               isWeeklyPick && isActive ? "ml-[76px]" : ""
             }`}
           >
-            <span className="bg-white/20 backdrop-blur-xl text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/40 shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center gap-1 whitespace-nowrap">
+            <span className="bg-[#181615]/70 text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/25 shadow-sm flex items-center gap-1 whitespace-nowrap">
               <span className="text-[#F5B301]">★</span>
               <span>{rating}</span>
               {!isPopup && (
@@ -458,7 +458,7 @@ const SpotlightCard = React.memo(function SpotlightCard({
                 onDismiss();
               }}
               aria-label="Close venue card"
-              className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-xl text-white hover:bg-white/30 border border-white/40 shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center text-[11px] font-bold active:scale-90 transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full bg-[#181615]/70 text-white hover:bg-[#181615]/85 border border-white/25 shadow-sm flex items-center justify-center text-[11px] font-bold active:scale-90 transition-colors cursor-pointer"
             >
               ✕
             </button>
@@ -493,7 +493,7 @@ const SpotlightCard = React.memo(function SpotlightCard({
           >
             {isPopup ? (
               <div className="flex items-center justify-between gap-2 pt-3">
-                <div className="inline-flex items-center gap-2 min-w-0 bg-[#FAF7F2]/15 backdrop-blur-md border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-[#FAF7F2]">
+                <div className="inline-flex items-center gap-2 min-w-0 bg-[#181615]/72 border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-[#FAF7F2]">
                   <Calendar className="w-3.5 h-3.5 text-[#E84A27] shrink-0" />
                   <span className="truncate">
                     {popupMeta?.dates_label || venue.current_opening_hours_text || "Next Drop TBA"}
@@ -1417,7 +1417,7 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
       cancelAnimationFrame(timer);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [displayedVenues, selectedVenue?.id, updateCarouselParallax, measureCarouselMetrics]);
+  }, [displayedVenues, updateCarouselParallax, measureCarouselMetrics]);
 
   // Re-measure on container resize / breakpoint changes.
   useEffect(() => {
@@ -1664,11 +1664,12 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
         const { el, closeEl, titleEl, storyEl, actionsEl, imgEl, arrowEl } = nodes;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
         el.style.opacity = cardOpacity.toFixed(3);
-        el.style.zIndex = String(Math.round(10 + focus * 10));
+        const nextZ = String(Math.round(10 + focus * 10));
+        if (el.style.zIndex !== nextZ) el.style.zIndex = nextZ;
 
         if (arrowEl) {
           if (arrowEl.dataset.weekly === "true") {
-            arrowEl.style.opacity = "0";
+            if (arrowEl.style.opacity !== "0") arrowEl.style.opacity = "0";
           } else {
             const arrowAlpha = Math.max(0, (focus - 0.55) / 0.45);
             arrowEl.style.opacity = arrowAlpha.toFixed(3);
@@ -1676,10 +1677,11 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
           }
         }
         const isCentered = effectiveSlot === 0;
+        const nextPointer = isCentered || focus > 0.65 ? "auto" : "none";
         if (closeEl) {
           const closeAlpha = isCentered ? Math.max(0.25, (focus - 0.25) / 0.75) : Math.max(0, (focus - 0.5) / 0.5);
           closeEl.style.opacity = closeAlpha.toFixed(3);
-          closeEl.style.pointerEvents = isCentered || focus > 0.65 ? "auto" : "none";
+          if (closeEl.style.pointerEvents !== nextPointer) closeEl.style.pointerEvents = nextPointer;
         }
         if (titleEl) {
           titleEl.style.transform = `translate3d(0, ${((1 - focus) * 26).toFixed(1)}px, 0)`;
@@ -1690,7 +1692,7 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
         if (actionsEl) {
           const actAlpha = isCentered ? Math.max(0.2, (focus - 0.2) / 0.8) : Math.max(0, (focus - 0.45) / 0.55);
           actionsEl.style.opacity = actAlpha.toFixed(3);
-          actionsEl.style.pointerEvents = isCentered || focus > 0.65 ? "auto" : "none";
+          if (actionsEl.style.pointerEvents !== nextPointer) actionsEl.style.pointerEvents = nextPointer;
         }
         if (imgEl) {
           const parallax = Math.max(-1.4, Math.min(1.4, pos)) * -18;
@@ -1749,7 +1751,7 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
     if (changingWhileOpen && selectedVenue) {
       if (skipNextRecenterRef.current) {
         skipNextRecenterRef.current = false;
-      } else {
+      } else if (isDesktop) {
         animateCarouselToVenue(selectedVenue.id, 220);
       }
 
@@ -1790,12 +1792,12 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
   const commitSideSwitch = useCallback(
     (targetVenue: Venue, startU: number) => {
       pendingCoverOffsetRef.current = startU;
-      if (animateCarouselToVenue(targetVenue.id, 220)) {
+      if (isDesktop && animateCarouselToVenue(targetVenue.id, 220)) {
         skipNextRecenterRef.current = true;
       }
       handleCardClick(targetVenue);
     },
-    [animateCarouselToVenue, handleCardClick]
+    [isDesktop, animateCarouselToVenue, handleCardClick]
   );
 
   const handleSpotlightPointerDown = useCallback(
@@ -2138,10 +2140,10 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
                 setIsFilterDeckOpen(false);
                 handleSelectHood(allOsloHood);
               }}
-              className={`h-8 px-3.5 rounded-full font-display font-bold text-[11.5px] whitespace-nowrap transition-all select-none shrink-0 cursor-pointer border ${
+              className={`h-8 px-3.5 rounded-full font-display font-bold text-[11.5px] whitespace-nowrap transition-[background-color,color,box-shadow] select-none shrink-0 cursor-pointer border ${
                 activeHoodId === allOsloHood.id
                   ? "bg-[#E84A27] text-white border-[#E84A27] shadow-md"
-                  : "bg-[#FAF7F2]/95 backdrop-blur-sm text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
+                  : "bg-[#FAF7F2]/96 text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
               }`}
             >
               <span className="font-display font-bold tracking-wide">{allOsloHood.label}</span>
@@ -2152,10 +2154,10 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
               onClick={() => setIsFilterDeckOpen((prev) => !prev)}
               aria-label="Filter map spots"
               aria-expanded={isFilterDeckOpen}
-              className={`h-8 px-2.5 rounded-full font-display font-bold text-[11.5px] flex items-center justify-center gap-1 transition-all select-none shrink-0 cursor-pointer border ${
+              className={`h-8 px-2.5 rounded-full font-display font-bold text-[11.5px] flex items-center justify-center gap-1 transition-[background-color,color,box-shadow] select-none shrink-0 cursor-pointer border ${
                 isFilterDeckOpen || hasActiveFilter
                   ? "bg-[#181615] text-white border-[#181615] shadow-md"
-                  : "bg-[#FAF7F2]/95 backdrop-blur-sm text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
+                  : "bg-[#FAF7F2]/96 text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -2176,10 +2178,10 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
                     setIsFilterDeckOpen(false);
                     handleSelectHood(hood);
                   }}
-                  className={`h-8 px-3.5 rounded-full font-display font-bold text-[11.5px] whitespace-nowrap transition-all select-none shrink-0 cursor-pointer border ${
+                  className={`h-8 px-3.5 rounded-full font-display font-bold text-[11.5px] whitespace-nowrap transition-[background-color,color,box-shadow] select-none shrink-0 cursor-pointer border ${
                     isActive
                       ? "bg-[#E84A27] text-white border-[#E84A27] shadow-md"
-                      : "bg-[#FAF7F2]/90 backdrop-blur-sm text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
+                      : "bg-[#FAF7F2]/94 text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
                   }`}
                 >
                   <span className="font-display font-bold tracking-wide">{hood.label}</span>
@@ -2189,7 +2191,7 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
           </div>
         </div>
 
-        {/* ── ROW B: Connected 2-Bubble Floating Glass Filters OR Resting Compact Carousel ── */}
+        {/* ── ROW B: Connected 2-Bubble Floating Filters OR Resting Compact Carousel ── */}
         {isFilterDeckOpen && !cardOpen ? (
           <div className="relative w-full h-[138px] overflow-x-auto snap-x snap-mandatory no-scrollbar px-5 pt-3 pb-2 flex items-center gap-3 pointer-events-auto">
             {mapFilterOptions.map((opt) => (
@@ -2199,20 +2201,16 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
                 onClick={() => handleSelectMapFilter(opt)}
                 className="relative w-[110px] h-[108px] shrink-0 snap-center flex items-center justify-center transition-transform duration-200 active:scale-90 cursor-pointer group"
               >
-                {/* Unified 2-bubble + bridge translucent glass silhouette with soft fading edges */}
+                {/* Unified 2-bubble + bridge translucent silhouette (zero expensive blur/mask over WebGL map) */}
                 <div
                   aria-hidden="true"
-                  className={`absolute inset-0 backdrop-blur-xl backdrop-saturate-150 transition-all duration-200 ${
+                  className={`absolute inset-0 transition-colors duration-200 ${
                     opt.active
-                      ? "bg-gradient-to-b from-[#E84A27]/82 via-[#E84A27]/68 to-[#E84A27]/52"
-                      : "bg-gradient-to-b from-white/45 via-white/30 to-white/18 group-hover:from-white/58 group-hover:via-white/42 group-hover:to-white/28"
+                      ? "bg-[#E84A27]/94"
+                      : "bg-[#FAF7F2]/92 group-hover:bg-[#FAF7F2]"
                   }`}
                   style={{
                     clipPath: `path('${FILTER_BUBBLE_PATH}')`,
-                    maskImage:
-                      "radial-gradient(ellipse 92% 94% at 50% 50%, black 64%, transparent 100%)",
-                    WebkitMaskImage:
-                      "radial-gradient(ellipse 92% 94% at 50% 50%, black 64%, transparent 100%)",
                   }}
                 />
 
@@ -2262,7 +2260,7 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
             }`}
           >
           {displayedVenues.length === 0 ? (
-            <div className="w-full py-4 text-center text-xs text-[#181615]/70 bg-[#FAF7F2]/85 backdrop-blur-md rounded-2xl border border-white/60 shadow-xs">
+            <div className="w-full py-4 text-center text-xs text-[#181615]/70 bg-[#FAF7F2]/95 rounded-2xl border border-white/60 shadow-xs">
               No spots match this neighborhood and filter.
             </div>
           ) : (

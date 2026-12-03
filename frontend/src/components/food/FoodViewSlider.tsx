@@ -120,7 +120,7 @@ export function FoodViewSlider({
           <svg
             aria-hidden="true"
             viewBox="0 0 58 12"
-            className="pointer-events-none absolute -top-[4px] left-3 w-[48px] h-[10px] z-30 drop-shadow-[0_1px_1px_rgba(24,22,21,0.08)]"
+            className="pointer-events-none absolute -top-[4px] left-3 w-[48px] h-[10px] z-30"
           >
             <path
               d="M 2 7 C 6 2, 16 1, 26 4 C 34 6, 44 2, 54 5.5 C 56 7, 52 9.5, 46 8.5 C 40 7.5, 36 10.5, 29 9.5 C 22 8.5, 16 10.5, 10 9 C 5 8, 2 8.5, 2 7 Z"
@@ -133,7 +133,7 @@ export function FoodViewSlider({
           <svg
             aria-hidden="true"
             viewBox="0 0 58 12"
-            className="pointer-events-none absolute -top-[4px] right-3 w-[48px] h-[10px] z-30 drop-shadow-[0_1px_1px_rgba(24,22,21,0.08)]"
+            className="pointer-events-none absolute -top-[4px] right-3 w-[48px] h-[10px] z-30"
           >
             <path
               d="M 4 5.5 C 14 2, 24 6, 32 4 C 42 1, 52 2, 56 7 C 56 8.5, 53 8, 48 9 C 42 10.5, 36 8.5, 29 9.5 C 22 10.5, 18 7.5, 12 8.5 C 6 9.5, 2 7, 4 5.5 Z"
