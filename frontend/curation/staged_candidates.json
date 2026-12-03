@@ -1,134 +1,5 @@
 [
   {
-    "id": "amora-society",
-    "name": "Amora Society",
-    "address": "Youngs gate 9, 0181 Oslo",
-    "neighborhood": "sentrum",
-    "latitude": 59.9150222,
-    "longitude": 10.7504188,
-    "food_category": "dessert",
-    "icon": "waffle",
-    "spot_type": "cafe",
-    "google_place_id": "ChIJDVQ7_hFvQUYRSofuSnXaKSc",
-    "google_reviews_count": 54,
-    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
-    "place_photos": [
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/beba49fa34b93f29c771640c1ec8.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/5d2b00a1cb9a7c280b1da2b069d8.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/e67983cda9b563f6b3ae2c73ebdc.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/581b2f565cd14547bbfe6ececf66.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/520ad9aa0d84221e04cf37a0bacf.webp"
-    ],
-    "candidate_photos": [
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/amora-biscoff-waffle.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/beba49fa34b93f29c771640c1ec8.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/5d2b00a1cb9a7c280b1da2b069d8.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/e67983cda9b563f6b3ae2c73ebdc.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/581b2f565cd14547bbfe6ececf66.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/520ad9aa0d84221e04cf37a0bacf.webp"
-    ],
-    "price_level": "$$",
-    "google_rating": 4.6,
-    "signature_dish": "Biscoff Belgian Waffle",
-    "why_curated": "Late-night dessert café at Youngstorget open until 03:00 on weekends, serving loaded Belgian waffles and crêpes drenched in warm Lotus Biscoff, Kinder Bueno, and pistachio spreads.",
-    "verification_status": "pending",
-    "website_uri": "https://societyamora.com/",
-    "opening_hours_text": "Monday: 11:00 AM – 12:00 AM · Tuesday: 11:00 AM – 12:00 AM · Wednesday: 11:00 AM – 12:00 AM · Thursday: 11:00 AM – 12:00 AM · Friday: 11:00 AM – 3:00 AM · Saturday: 11:00 AM – 3:00 AM · Sunday: 11:00 AM – 12:00 AM",
-    "opening_hours": {
-      "mon": "11:00-00:00",
-      "tue": "11:00-00:00",
-      "wed": "11:00-00:00",
-      "thu": "11:00-00:00",
-      "fri": "11:00-03:00",
-      "sat": "11:00-03:00",
-      "sun": "11:00-00:00"
-    },
-    "notes": "Oslo Biscoff Guide (Preset 5) | Late-night dessert spot at Youngs gate 9; Biscoff Belgian Waffle listed at ~119 kr — verify live price before seeding.",
-    "dish_highlights": [
-      {
-        "id": "amora-society-dish-1",
-        "dish_name": "Biscoff Belgian Waffle",
-        "category": "dessert",
-        "price_nok": 119,
-        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/amora-biscoff-waffle.webp",
-        "is_verified_food_photo": true,
-        "review_text": "Crisp Belgian waffle loaded with warm melted Lotus Biscoff spread and crushed speculoos crumbs, served late into the night at Youngstorget.",
-        "taste_tags": [
-          "biscoff",
-          "waffle",
-          "late-night",
-          "dessert"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "smoothie-zone",
-    "name": "Smoothie Zone",
-    "address": "Bøkkerveien 6D, 0579 Oslo",
-    "neighborhood": "hasle",
-    "latitude": 59.9270994,
-    "longitude": 10.7948465,
-    "food_category": "dessert",
-    "icon": "dessert",
-    "spot_type": "cafe",
-    "google_place_id": "ChIJ61g9HLhvQUYRbV5VzkDOGFA",
-    "google_reviews_count": 108,
-    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
-    "place_photos": [
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6ea49614b85be4d9a20c7d3d405e.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0f4e2d54129a1dda81fe14b7f5ff.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3a33fdcdf96dfcea67cd0b507a97.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0b30c83073ccb4b26b7b5afba44d.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/761872501364a44545bc58c91e74.webp"
-    ],
-    "candidate_photos": [
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6ea49614b85be4d9a20c7d3d405e.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0f4e2d54129a1dda81fe14b7f5ff.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3a33fdcdf96dfcea67cd0b507a97.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0b30c83073ccb4b26b7b5afba44d.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/761872501364a44545bc58c91e74.webp"
-    ],
-    "price_level": "$$",
-    "google_rating": 4.2,
-    "signature_dish": "Biscoff Crunch Açaí",
-    "why_curated": "Neighborhood smoothie and açaí bar at Vinslottet in Hasle crafting thick organic açaí bowls, including the Biscoff Crunch loaded with speculoos crumbs, dark chocolate, peanut butter, and Biscoff sauce.",
-    "verification_status": "pending",
-    "website_uri": "https://smoothiezone.no/",
-    "opening_hours_text": "Monday: 10:00 AM – 6:00 PM · Tuesday: 10:00 AM – 6:00 PM · Wednesday: 10:00 AM – 6:00 PM · Thursday: 10:00 AM – 6:00 PM · Friday: 10:00 AM – 6:00 PM · Saturday: 11:00 AM – 5:00 PM · Sunday: 11:00 AM – 5:00 PM",
-    "opening_hours": {
-      "mon": "10:00-18:00",
-      "tue": "10:00-18:00",
-      "wed": "10:00-18:00",
-      "thu": "10:00-18:00",
-      "fri": "10:00-18:00",
-      "sat": "11:00-17:00",
-      "sun": "11:00-17:00"
-    },
-    "notes": "Oslo Biscoff Guide (Preset 5) | Vinslottet Hasle; Biscoff Crunch Açaí verified at 154 kr on Favrit — pick/upload a dedicated bowl photo in Seeding Lab before seeding.",
-    "dish_highlights": [
-      {
-        "id": "smoothie-zone-dish-1",
-        "dish_name": "Biscoff Crunch Açaí",
-        "category": "dessert",
-        "price_nok": 154,
-        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
-        "is_verified_food_photo": false,
-        "review_text": "Thick organic açaí bowl layered with Lotus Biscoff sauce, crushed speculoos crumbs, dark chocolate, yogurt, banana, and peanut butter.",
-        "taste_tags": [
-          "biscoff",
-          "acai",
-          "bowl",
-          "sweet"
-        ]
-      }
-    ]
-  },
-  {
     "id": "felloni-piersante",
     "name": "Felloni & Piersante",
     "address": "Gøteborggata 1, 0566 Oslo",
@@ -5478,6 +5349,140 @@
         ],
         "image_source": "google",
         "source_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/951ac6496e61d31d883eb02f9dbe.webp",
+        "is_ai_enhanced": false
+      }
+    ]
+  },
+  {
+    "id": "amora-society",
+    "name": "Amora Society",
+    "address": "Youngs gate 9, 0181 Oslo",
+    "neighborhood": "sentrum",
+    "latitude": 59.9150222,
+    "longitude": 10.7504188,
+    "food_category": "dessert",
+    "icon": "belgian_waffle",
+    "spot_type": "cafe",
+    "google_place_id": "ChIJDVQ7_hFvQUYRSofuSnXaKSc",
+    "google_reviews_count": 54,
+    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
+    "place_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/beba49fa34b93f29c771640c1ec8.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/5d2b00a1cb9a7c280b1da2b069d8.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/e67983cda9b563f6b3ae2c73ebdc.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/581b2f565cd14547bbfe6ececf66.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/520ad9aa0d84221e04cf37a0bacf.webp"
+    ],
+    "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/amora-biscoff-waffle.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/beba49fa34b93f29c771640c1ec8.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/5d2b00a1cb9a7c280b1da2b069d8.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/e67983cda9b563f6b3ae2c73ebdc.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/581b2f565cd14547bbfe6ececf66.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/520ad9aa0d84221e04cf37a0bacf.webp"
+    ],
+    "price_level": "$$",
+    "google_rating": 4.6,
+    "signature_dish": "Biscoff Belgian Waffle",
+    "why_curated": "Late-night dessert café at Youngstorget open until 03:00 on weekends, serving loaded Belgian waffles and crêpes drenched in warm Lotus Biscoff, Kinder Bueno, and pistachio spreads.",
+    "verification_status": "seeded",
+    "website_uri": "https://societyamora.com/",
+    "opening_hours_text": "Monday: 11:00 AM – 12:00 AM · Tuesday: 11:00 AM – 12:00 AM · Wednesday: 11:00 AM – 12:00 AM · Thursday: 11:00 AM – 12:00 AM · Friday: 11:00 AM – 3:00 AM · Saturday: 11:00 AM – 3:00 AM · Sunday: 11:00 AM – 12:00 AM",
+    "opening_hours": {
+      "mon": "11:00-00:00",
+      "tue": "11:00-00:00",
+      "wed": "11:00-00:00",
+      "thu": "11:00-00:00",
+      "fri": "11:00-03:00",
+      "sat": "11:00-03:00",
+      "sun": "11:00-00:00"
+    },
+    "notes": "Oslo Biscoff Guide (Preset 5) | Late-night dessert spot at Youngs gate 9; Biscoff Belgian Waffle listed at ~119 kr — verify live price before seeding.",
+    "dish_highlights": [
+      {
+        "id": "amora-society-dish-1",
+        "dish_name": "Biscoff Belgian Waffle",
+        "category": "dessert",
+        "price_nok": 119,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/amora-biscoff-waffle.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Crisp Belgian waffle loaded with warm melted Lotus Biscoff spread and crushed speculoos crumbs, served late into the night at Youngstorget.",
+        "taste_tags": [
+          "biscoff",
+          "waffle",
+          "late-night",
+          "dessert"
+        ],
+        "image_source": "google",
+        "is_ai_enhanced": false
+      }
+    ]
+  },
+  {
+    "id": "smoothie-zone",
+    "name": "Smoothie Zone",
+    "address": "Bøkkerveien 6D, 0579 Oslo",
+    "neighborhood": "hasle",
+    "latitude": 59.9270994,
+    "longitude": 10.7948465,
+    "food_category": "dessert",
+    "icon": "acai_bowl",
+    "spot_type": "cafe",
+    "google_place_id": "ChIJ61g9HLhvQUYRbV5VzkDOGFA",
+    "google_reviews_count": 108,
+    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
+    "place_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6ea49614b85be4d9a20c7d3d405e.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0f4e2d54129a1dda81fe14b7f5ff.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3a33fdcdf96dfcea67cd0b507a97.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0b30c83073ccb4b26b7b5afba44d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/761872501364a44545bc58c91e74.webp"
+    ],
+    "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6ea49614b85be4d9a20c7d3d405e.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0f4e2d54129a1dda81fe14b7f5ff.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3a33fdcdf96dfcea67cd0b507a97.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0b30c83073ccb4b26b7b5afba44d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/761872501364a44545bc58c91e74.webp"
+    ],
+    "price_level": "$$",
+    "google_rating": 4.2,
+    "signature_dish": "Biscoff Crunch Açaí",
+    "why_curated": "Neighborhood smoothie and açaí bar at Vinslottet in Hasle crafting thick organic açaí bowls, including the Biscoff Crunch loaded with speculoos crumbs, dark chocolate, peanut butter, and Biscoff sauce.",
+    "verification_status": "seeded",
+    "website_uri": "https://smoothiezone.no/",
+    "opening_hours_text": "Monday: 10:00 AM – 6:00 PM · Tuesday: 10:00 AM – 6:00 PM · Wednesday: 10:00 AM – 6:00 PM · Thursday: 10:00 AM – 6:00 PM · Friday: 10:00 AM – 6:00 PM · Saturday: 11:00 AM – 5:00 PM · Sunday: 11:00 AM – 5:00 PM",
+    "opening_hours": {
+      "mon": "10:00-18:00",
+      "tue": "10:00-18:00",
+      "wed": "10:00-18:00",
+      "thu": "10:00-18:00",
+      "fri": "10:00-18:00",
+      "sat": "11:00-17:00",
+      "sun": "11:00-17:00"
+    },
+    "notes": "Oslo Biscoff Guide (Preset 5) | Vinslottet Hasle; Biscoff Crunch Açaí verified at 154 kr on Favrit — pick/upload a dedicated bowl photo in Seeding Lab before seeding.",
+    "dish_highlights": [
+      {
+        "id": "smoothie-zone-dish-1",
+        "dish_name": "Biscoff Crunch Açaí",
+        "category": "dessert",
+        "price_nok": 154,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3a33fdcdf96dfcea67cd0b507a97.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Thick organic açaí bowl layered with Lotus Biscoff sauce, crushed speculoos crumbs, dark chocolate, yogurt, banana, and peanut butter.",
+        "taste_tags": [
+          "biscoff",
+          "acai",
+          "bowl",
+          "sweet"
+        ],
+        "image_source": "google",
+        "source_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3a33fdcdf96dfcea67cd0b507a97.webp",
         "is_ai_enhanced": false
       }
     ]

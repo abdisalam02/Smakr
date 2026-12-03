@@ -178,8 +178,11 @@ SMAKR_ICON_SVG_BODIES.fries = `<image href="/icons/food/fries.webp" x="-1" y="-1
 SMAKR_ICON_SVG_BODIES.rosemary_fries = SMAKR_ICON_SVG_BODIES.fries;
 SMAKR_ICON_SVG_BODIES.waffle = `<image href="/icons/food/waffle.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
 SMAKR_ICON_SVG_BODIES.vafler = SMAKR_ICON_SVG_BODIES.waffle;
+SMAKR_ICON_SVG_BODIES.belgian_waffle = `<image href="/icons/food/belgian_waffle.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
 SMAKR_ICON_SVG_BODIES.crepe = `<image href="/icons/food/crepe.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
 SMAKR_ICON_SVG_BODIES.crepes = SMAKR_ICON_SVG_BODIES.crepe;
+SMAKR_ICON_SVG_BODIES.acai_bowl = `<image href="/icons/food/acai_bowl.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
+SMAKR_ICON_SVG_BODIES.acai = SMAKR_ICON_SVG_BODIES.acai_bowl;
 SMAKR_ICON_SVG_BODIES.street_food = `<image href="/icons/food/street_food.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
 SMAKR_ICON_SVG_BODIES.rice_bowls = SMAKR_ICON_SVG_BODIES.mandi_rice;
 SMAKR_ICON_SVG_BODIES.dim_sum = SMAKR_ICON_SVG_BODIES.dumplings;
@@ -293,8 +296,11 @@ export const DISH_ICON_WEBP: Record<string, string> = {
   rosemary_fries: "/icons/food/fries.webp",
   waffle: "/icons/food/waffle.webp",
   vafler: "/icons/food/waffle.webp",
+  belgian_waffle: "/icons/food/belgian_waffle.webp",
   crepe: "/icons/food/crepe.webp",
   crepes: "/icons/food/crepe.webp",
+  acai_bowl: "/icons/food/acai_bowl.webp",
+  acai: "/icons/food/acai_bowl.webp",
 };
 
 export const FILTER_CATEGORY_WEBP: Record<string, string> = {
@@ -360,8 +366,11 @@ export const CUSTOM_VECTOR_ICONS = new Set([
   "rosemary_fries",
   "waffle",
   "vafler",
+  "belgian_waffle",
   "crepe",
   "crepes",
+  "acai_bowl",
+  "acai",
   "dessert",
   "cheesecake",
   "basque_cheesecake",

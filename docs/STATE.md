@@ -21,8 +21,8 @@ Updated: 2026-12-03
 - TODO-VERIFY: confirm partner claim copy before launch.
 
 ## Recent (max 5, one line each)
+- 2026-12-03 — Generated & cut out `belgian_waffle.webp` (`69.5 KB`) for `Amora Society` & `acai_bowl.webp` (`62.9 KB`) for `Smoothie Zone` via `cutout-food-icon.mjs`, registered in `FoodIcons.tsx`/`iconRegistry.ts`/`taxonomy.ts`, & updated `staged_candidates.json`; `npm run verify` clean
 - 2026-12-03 — Staged `Amora Society` (`Biscoff Belgian Waffle`) & `Smoothie Zone` (`Biscoff Crunch Açaí`) in `staged_candidates.json` with cached Supabase Storage photos; verified & ready for `/admin/seeding-lab`
 - 2026-12-03 — Cleaned up Slide 1 footer (borderless Warm Oat dots & text directly on cream pool) & thickened Comico `SMAKR` wordmark via `0.042em` stroke-fill across slides, Poster Lab, & `SmakrLogo.tsx`; `npm run verify` clean
 - 2026-12-03 — Permanently made Slide 2 footer dots-only, restored Slide 3's 2-line mascot CTA, & switched Dish Shadows toggle to `Off | Small 1.15× (New) | Big 1.5× (Old)` (`BiscoffOsloSlideCanvas.tsx`, `CarouselStoryDeck.tsx`); `npm run verify` clean
 - 2026-11-30 — Verified & updated Slides 2–3 Oslo spot menus/prices (`Palate` 99 kr, `Haralds Vaffel` 99 kr, `KornDoKKi` 99 kr, `Crêperie de Mari` gt. 67 / 135 kr, `Chaiwala` 55 kr), added frosted Oslo map backdrop + 1.5x food shadows & 445–485px dish cutouts (`VinterlandCravingsSlideCanvas.tsx`)
-- 2026-11-30 — Shipped Dec 1 Winter Edit (`WINTER_THEME_ENABLED`): crystalline `<WinterSnowCanvas />` on Boot & Map, Header/Nav settled snow caps, QA'd Cozy Nordic Rudolf mascot (`smakr-rudolf-pointing.svg`) + `Locals' Picks` knit beanies, & dimmed frosted MapLibre palette w/ warm pin glow; verify clean

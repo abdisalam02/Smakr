@@ -139,7 +139,7 @@ export const FOOD_GROUPS: readonly FoodGroupDef[] = [
     label: "Sweets & Frozen",
     shortLabel: "Sweets",
     heroIcon: "gelato",
-    childCategories: ["gelato", "dessert", "pancakes", "crepe", "cheesecake", "basque_cheesecake"],
+    childCategories: ["gelato", "dessert", "pancakes", "crepe", "belgian_waffle", "acai_bowl", "cheesecake", "basque_cheesecake"],
   },
   {
     id: "drinks_bars",
@@ -364,8 +364,12 @@ export function resolveEntityTaxonomy(
     dishCategory = "burger";
   } else if (candidateCat === "pancakes" || allText.includes("pancake") || allText.includes("pannekake") || allText.includes("crave")) {
     dishCategory = "pancakes";
+  } else if (candidateCat === "belgian_waffle" || allText.includes("belgian waffle") || allText.includes("amora society")) {
+    dishCategory = "belgian_waffle";
   } else if (candidateCat === "waffle" || allText.includes("waffle") || allText.includes("vaffel") || allText.includes("vafler")) {
     dishCategory = "waffle";
+  } else if (candidateCat === "acai_bowl" || candidateCat === "acai" || allText.includes("acai") || allText.includes("açaí") || allText.includes("smoothie bowl") || allText.includes("smoothie zone")) {
+    dishCategory = "acai_bowl";
   } else if (candidateCat === "crepe" || allText.includes("crepe") || allText.includes("crêpe") || allText.includes("galette")) {
     dishCategory = "crepe";
   } else if (candidateCat === "fries" || allText.includes("fries") || allText.includes("pommes") || allText.includes("palate")) {
@@ -620,6 +624,12 @@ export function resolveVenueDisplayBadge(venue?: Partial<Venue> | null): VenueDi
   if (nameLower.includes("crêperie de mari") || nameLower.includes("creperie de mari")) {
     return { flag: "🇫🇷", mainTag: "CRÊPES", pinIcon: "crepe", filterTags: ["crepe", "dessert", "sweet", "cafe"] };
   }
+  if (nameLower.includes("amora society") || nameLower === "amora") {
+    return { mainTag: "WAFFLES & CRÊPES", pinIcon: "belgian_waffle", filterTags: ["belgian_waffle", "waffle", "crepe", "dessert", "sweet"] };
+  }
+  if (nameLower.includes("smoothie zone")) {
+    return { mainTag: "AÇAÍ BOWLS", pinIcon: "acai_bowl", filterTags: ["acai_bowl", "acai", "smoothie", "dessert", "sweet"] };
+  }
   if (nameLower.includes("the little pickle")) {
     return { mainTag: "BISTRO", pinIcon: "natural_wine", filterTags: ["natural_wine", "bistro", "seasonal", "dinner"] };
   }
@@ -743,8 +753,14 @@ export function resolveDishIconKey(dishName?: string | null, dishCategory?: stri
   if (name.includes("pancake") || name.includes("soufflé") || name.includes("pannekake") || name.includes("pistella")) {
     return "pancakes";
   }
+  if (name.includes("belgian waffle") || name.includes("amora") || cat === "belgian_waffle") {
+    return "belgian_waffle";
+  }
   if (name.includes("waffle") || name.includes("vaffel") || name.includes("vafler") || cat === "waffle") {
     return "waffle";
+  }
+  if (name.includes("acai") || name.includes("açaí") || name.includes("smoothie") || cat === "acai_bowl") {
+    return "acai_bowl";
   }
   if (name.includes("crepe") || name.includes("crêpe") || name.includes("galette") || cat === "crepe") {
     return "crepe";

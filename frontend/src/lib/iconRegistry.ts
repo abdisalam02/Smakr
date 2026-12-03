@@ -497,6 +497,22 @@ export const ICON_REGISTRY: Record<string, IconEntry> = {
     parent: "sweets_frozen",
     aliases: ["crepes", "galette"],
   },
+  belgian_waffle: {
+    id: "belgian_waffle",
+    kind: "dish",
+    label: "Belgian Waffle",
+    webp: "/icons/food/belgian_waffle.webp",
+    parent: "sweets_frozen",
+    aliases: ["belgian_waffles"],
+  },
+  acai_bowl: {
+    id: "acai_bowl",
+    kind: "dish",
+    label: "Açaí Bowl",
+    webp: "/icons/food/acai_bowl.webp",
+    parent: "sweets_frozen",
+    aliases: ["acai", "smoothie_bowl", "smoothie"],
+  },
   drinks: {
     id: "drinks",
     kind: "dish",
