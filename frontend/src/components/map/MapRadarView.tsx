@@ -20,6 +20,8 @@ import { useCityPulseStore } from "@/store/useCityPulseStore";
 import { MapControls } from "@/components/map/MapControls";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { fetchVenueDetail } from "@/lib/api";
+import { WinterSnowCanvas } from "@/components/ui/WinterSnowCanvas";
+import { isWinterThemeActive } from "@/lib/seasonalTheme";
 import {
   SELECTION_CARD_HEIGHT,
   SELECTION_CARD_BOTTOM_INSET,
@@ -153,6 +155,59 @@ function getMapMascotDimensions(zoom: number): { width: number; height: number }
 // One fixed DOM size for the weekly mascot; zoom only scales the cached wrapper.
 const WEEKLY_BASE_HEIGHT = 92;
 const WEEKLY_BASE_WIDTH = Math.round(WEEKLY_BASE_HEIGHT * 0.82);
+
+/** Gently dim/cool land, frost parks, and slate-tint fjord water under the Dec 1 Winter Edit. */
+function applyWinterMapPalette(map: maplibregl.Map) {
+  if (!isWinterThemeActive()) return;
+  const layers = map.getStyle()?.layers;
+  if (!Array.isArray(layers)) return;
+  for (const layer of layers) {
+    const id = layer.id.toLowerCase();
+    try {
+      if (layer.type === "background") {
+        map.setPaintProperty(layer.id, "background-color", "#ECEFF2");
+      } else if (layer.type === "fill") {
+        if (
+          id.includes("water") ||
+          id.includes("ocean") ||
+          id.includes("sea") ||
+          id.includes("river") ||
+          id.includes("lake")
+        ) {
+          map.setPaintProperty(layer.id, "fill-color", "#B4C8DC");
+        } else if (
+          id.includes("park") ||
+          id.includes("grass") ||
+          id.includes("wood") ||
+          id.includes("forest") ||
+          id.includes("green") ||
+          id.includes("cemetery") ||
+          id.includes("pitch") ||
+          id.includes("landcover")
+        ) {
+          map.setPaintProperty(layer.id, "fill-color", "#DDE6E3");
+        } else if (id.includes("building")) {
+          map.setPaintProperty(layer.id, "fill-color", "#DCE2E8");
+        } else if (
+          id.includes("land") ||
+          id.includes("residential") ||
+          id.includes("commercial") ||
+          id.includes("industrial") ||
+          id.includes("pedestrian")
+        ) {
+          map.setPaintProperty(layer.id, "fill-color", "#E5E9EE");
+        }
+      } else if (
+        layer.type === "line" &&
+        (id.includes("waterway") || id.includes("river") || id.includes("canal"))
+      ) {
+        map.setPaintProperty(layer.id, "line-color", "#B4C8DC");
+      }
+    } catch {
+      // Ignore expression/data-driven layers that reject static string overrides
+    }
+  }
+}
 
 function getUserAvatarDimensions(zoom: number): { width: number; height: number } {
   // Calibrated so user bust visual head volume matches the Smakr mascot head (head ~21-22px at zoom 13.5)
@@ -451,6 +506,11 @@ function createAquarellePinElement(
     inner.style.opacity = "0.72";
   }
 
+  const winterGlowHtml =
+    isWinterThemeActive() && !isFreshBatch
+      ? `<span aria-hidden="true" style="position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:9999px;background:rgba(245,158,11,0.16);box-shadow:0 0 12px 3px rgba(232,74,39,0.28);pointer-events:none;z-index:0;"></span>`
+      : "";
+
   const haloHtml = isFreshBatch
     ? `<div style="position:absolute;top:-6px;left:-6px;width:46px;height:46px;border-radius:9999px;border:2px solid #e84a27;background:rgba(232,74,39,0.25);animation:ping 1.4s cubic-bezier(0,0,0.2,1) infinite;pointer-events:none;"></div>`
     : "";
@@ -512,6 +572,7 @@ function createAquarellePinElement(
     ">
       ${popupTopBadgeHtml}
       ${kitchenBadgeHtml}
+      ${winterGlowHtml}
       <div class="smakr-puck-icon" style="
         width: ${pinIconPx}px;
         height: ${pinIconPx}px;
@@ -521,6 +582,8 @@ function createAquarellePinElement(
         line-height: 1;
         margin: 0;
         padding: 0;
+        position: relative;
+        z-index: 1;
         flex-shrink: 0;
         overflow: visible !important;
         transition: width 150ms ease, height 150ms ease;
@@ -565,6 +628,16 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
   const mapInstance = useRef<maplibregl.Map | null>(null);
   const isBootingRef = useRef(isBooting);
   isBootingRef.current = isBooting;
+  const winter = isWinterThemeActive();
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsDesktopViewport(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   const containerSizeRef = useRef({ width: 390, height: 844 });
   const markerPoolRef = useRef<
     Map<
@@ -1214,16 +1287,22 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
     }
     weeklyPlaceRightRef.current = placeRight;
 
+    const winterMascot = isWinterThemeActive();
+    const weeklyHeight = winterMascot ? Math.round(WEEKLY_BASE_HEIGHT * (1446.375 / 1288.913)) : WEEKLY_BASE_HEIGHT;
+    const weeklyYFraction = winterMascot ? 0.5673 : 0.5145;
+    const weeklyPctY = (weeklyYFraction * 100).toFixed(2);
+    const weeklyImgSrc = winterMascot ? "/mascot/smakr-rudolf-pointing.svg" : "/mascot/smakr-pick-pointing.svg";
+
     const updateInnerPlacement = () => {
       const inner = weeklyInnerRef.current;
       const badge = weeklyBadgeRef.current;
       if (!inner || !badge) return;
-      // In smakr-pick-pointing.svg, index fingertip is at (0.9387 * width, 0.5145 * height).
+      // Fingertip lock calibrated to SVG viewBox height (regular vs antler-expanded Rudolf)
       const gap = Math.round(26 * getZoomMarkerScale(map.getZoom()));
       const leftOffset = placeRight
         ? gap - Math.round(0.0613 * WEEKLY_BASE_WIDTH)
         : -gap - Math.round(0.9387 * WEEKLY_BASE_WIDTH);
-      const topOffset = -Math.round(0.5145 * WEEKLY_BASE_HEIGHT);
+      const topOffset = -Math.round(weeklyYFraction * weeklyHeight);
       inner.style.left = `${leftOffset}px`;
       inner.style.top = `${topOffset}px`;
       badge.style.transform = "translateX(-50%)";
@@ -1231,8 +1310,8 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
         // Pivot the zoom scale on the fingertip so the hand never drifts off
         // the pin while the mascot shrinks/grows.
         weeklyBustRef.current.style.transformOrigin = placeRight
-          ? "6.13% 51.45%"
-          : "93.87% 51.45%";
+          ? `6.13% ${weeklyPctY}%`
+          : `93.87% ${weeklyPctY}%`;
       }
       if (weeklyImgRef.current) {
         weeklyImgRef.current.style.transform = placeRight ? "scaleX(-1)" : "none";
@@ -1265,16 +1344,16 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
       const bustContainer = document.createElement("div");
       bustContainer.className = "weekly-pick-bust-inner";
       bustContainer.style.width = `${WEEKLY_BASE_WIDTH}px`;
-      bustContainer.style.height = `${WEEKLY_BASE_HEIGHT}px`;
+      bustContainer.style.height = `${weeklyHeight}px`;
       bustContainer.style.position = "relative";
-      bustContainer.style.transformOrigin = placeRight ? "6.13% 51.45%" : "93.87% 51.45%";
+      bustContainer.style.transformOrigin = placeRight ? `6.13% ${weeklyPctY}%` : `93.87% ${weeklyPctY}%`;
       bustContainer.style.willChange = "transform";
       bustContainer.innerHTML = `
         <img
-          src="/mascot/smakr-pick-pointing.svg"
+          src="${weeklyImgSrc}"
           alt="Smakr Pick"
           width="${WEEKLY_BASE_WIDTH}"
-          height="${WEEKLY_BASE_HEIGHT}"
+          height="${weeklyHeight}"
           style="display:block; width:100%; height:100%; object-fit:contain; pointer-events:none;"
         />
       `;
@@ -1435,6 +1514,7 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
     map.on("load", () => {
       isMapReadyRef.current = true;
       setIsMapReady(true);
+      applyWinterMapPalette(map);
       safeResize();
       scheduleMarkerAttachment();
       // Catch a late layout pass (mobile browser chrome / sheet settling).
@@ -1446,6 +1526,7 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
     });
 
     map.on("style.load", () => {
+      applyWinterMapPalette(map);
       if (!isMapReadyRef.current) return;
       safeResize();
       scheduleMarkerAttachment();
@@ -2590,6 +2671,16 @@ export function MapRadarView({ isBooting = false }: { isBooting?: boolean } = {}
           // selected pin can render on top of the card.
         }}
       />
+
+      {/* Frosted Map Snowfall Canvas (pauses when covered by mobile Feed or during boot) */}
+      {winter && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[4]">
+          <WinterSnowCanvas
+            variant="map"
+            paused={Boolean(isBooting) || viewMode === "feed" || (!isDesktopViewport && viewMode !== "map")}
+          />
+        </div>
+      )}
 
       {/* Soft top & bottom page-cream hues feathering lightly into the floating
           header pills and bottom nav without obscuring map detail */}

@@ -17,6 +17,7 @@ import type { UserProfile } from "@/types";
 import SmakrLogo from "@/components/ui/SmakrLogo";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OfficialSmakrMascot } from "@/lib/officialSmakrMascot";
+import { isWinterThemeActive } from "@/lib/seasonalTheme";
 
 export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
   const router = useRouter();
@@ -74,6 +75,7 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
   // Authorization is a role, never an email/handle heuristic.
   const isAdmin = currentUser?.role === "admin";
   const isOfficial = Boolean(currentUser?.is_official || isAdmin);
+  const winter = isWinterThemeActive();
 
   const initials = currentUser
     ? (currentUser.name || currentUser.handle || "?")
@@ -93,7 +95,22 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
       <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-3">
         {/* Top-Left Pill: Warm-oat translucent capsule so top map hue seeps in */}
         <div className="flex items-center gap-3 pointer-events-auto shrink-0">
-          <div className="bg-[#FAF7F2]/55 dark:bg-stone-900/50 backdrop-blur-md shadow-xs border border-[#181615]/[0.07] dark:border-white/10 rounded-full px-3.5 py-1.5 hover:bg-[#FAF7F2]/75 dark:hover:bg-stone-900/65 transition-all">
+          <div className="relative bg-[#FAF7F2]/55 dark:bg-stone-900/50 backdrop-blur-md shadow-xs border border-[#181615]/[0.07] dark:border-white/10 rounded-full px-3.5 py-1.5 hover:bg-[#FAF7F2]/75 dark:hover:bg-stone-900/65 transition-all">
+            {winter && (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 92 14"
+                className="pointer-events-none absolute -top-[4.5px] left-2.5 w-[72px] h-[11px] drop-shadow-[0_1px_1px_rgba(24,22,21,0.1)]"
+              >
+                <path
+                  d="M 4 8 C 8 2, 18 1, 28 5 C 34 7, 38 3, 48 2.5 C 58 2, 66 6, 74 4.5 C 80 3.5, 86 5.5, 88 8.5 C 85 10.5, 79 9.5, 75 11.5 C 71 13, 66 9.5, 58 10.5 C 50 11.5, 44 8.5, 36 10.5 C 28 12.5, 22 9, 14 10 C 9 10.5, 5 9.5, 4 8 Z"
+                  fill="#FFFFFF"
+                  stroke="#D8E3EE"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
             <SmakrLogo variant="solid-orange" />
           </div>
         </div>

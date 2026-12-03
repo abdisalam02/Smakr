@@ -97,7 +97,7 @@ export const FOOD_GROUPS: readonly FoodGroupDef[] = [
     label: "Sandwiches & Handhelds",
     shortLabel: "Sandwiches",
     heroIcon: "banh_mi",
-    childCategories: ["banh_mi", "burger", "korean_corndog", "corn_dog", "tacos", "taco", "birria", "cheesesteak", "kebab_wrap", "street_sandwich", "street_food"],
+    childCategories: ["banh_mi", "burger", "korean_corndog", "corn_dog", "fries", "tacos", "taco", "birria", "cheesesteak", "kebab_wrap", "street_sandwich", "street_food"],
   },
   {
     id: "pizza_pasta",
@@ -139,7 +139,7 @@ export const FOOD_GROUPS: readonly FoodGroupDef[] = [
     label: "Sweets & Frozen",
     shortLabel: "Sweets",
     heroIcon: "gelato",
-    childCategories: ["gelato", "dessert", "pancakes", "cheesecake", "basque_cheesecake"],
+    childCategories: ["gelato", "dessert", "pancakes", "crepe", "cheesecake", "basque_cheesecake"],
   },
   {
     id: "drinks_bars",
@@ -364,6 +364,12 @@ export function resolveEntityTaxonomy(
     dishCategory = "burger";
   } else if (candidateCat === "pancakes" || allText.includes("pancake") || allText.includes("pannekake") || allText.includes("crave")) {
     dishCategory = "pancakes";
+  } else if (candidateCat === "waffle" || allText.includes("waffle") || allText.includes("vaffel") || allText.includes("vafler")) {
+    dishCategory = "waffle";
+  } else if (candidateCat === "crepe" || allText.includes("crepe") || allText.includes("crêpe") || allText.includes("galette")) {
+    dishCategory = "crepe";
+  } else if (candidateCat === "fries" || allText.includes("fries") || allText.includes("pommes") || allText.includes("palate")) {
+    dishCategory = "fries";
   } else if (candidateCat === "dumplings" || allText.includes("dumpling") || allText.includes("gyoza") || allText.includes("dim sum") || allText.includes("yum cha")) {
     dishCategory = "dumplings";
   } else if (candidateCat === "bao" || allText.includes("bao")) {
@@ -605,6 +611,15 @@ export function resolveVenueDisplayBadge(venue?: Partial<Venue> | null): VenueDi
   if (nameLower.includes("syverkiosken")) {
     return { mainTag: "STREET FOOD", pinIcon: "street_food", filterTags: ["street_food", "heritage", "sausage", "kiosk"] };
   }
+  if (nameLower.includes("palate")) {
+    return { mainTag: "ROSEMARY FRIES", pinIcon: "fries", filterTags: ["fries", "street_food", "snacks"] };
+  }
+  if (nameLower.includes("haralds vaffel")) {
+    return { flag: "🇳🇴", mainTag: "WAFFLES", pinIcon: "waffle", filterTags: ["waffle", "bakery", "smultringer", "sweet"] };
+  }
+  if (nameLower.includes("crêperie de mari") || nameLower.includes("creperie de mari")) {
+    return { flag: "🇫🇷", mainTag: "CRÊPES", pinIcon: "crepe", filterTags: ["crepe", "dessert", "sweet", "cafe"] };
+  }
   if (nameLower.includes("the little pickle")) {
     return { mainTag: "BISTRO", pinIcon: "natural_wine", filterTags: ["natural_wine", "bistro", "seasonal", "dinner"] };
   }
@@ -727,6 +742,15 @@ export function resolveDishIconKey(dishName?: string | null, dishCategory?: stri
   }
   if (name.includes("pancake") || name.includes("soufflé") || name.includes("pannekake") || name.includes("pistella")) {
     return "pancakes";
+  }
+  if (name.includes("waffle") || name.includes("vaffel") || name.includes("vafler") || cat === "waffle") {
+    return "waffle";
+  }
+  if (name.includes("crepe") || name.includes("crêpe") || name.includes("galette") || cat === "crepe") {
+    return "crepe";
+  }
+  if (name.includes("fries") || name.includes("pommes") || name.includes("frites") || cat === "fries") {
+    return "fries";
   }
   if (name.includes("ramen") || name.includes("udon") || name.includes("noodle") || name.includes("bún") || name.includes("pho") || name.includes("phở")) {
     return "ramen";

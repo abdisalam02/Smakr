@@ -10,6 +10,7 @@ import { getPeepSpriteDataUri } from "@/lib/bustCrowdPeep";
 import { trackEvent } from "@/lib/analytics";
 import { formatOsloLocation } from "@/lib/location";
 import { KineticFeedLane } from "@/components/food/FeedMotionLanes";
+import { isWinterThemeActive } from "@/lib/seasonalTheme";
 import type { FoodPost, Venue } from "@/types";
 
 /** Clean, verified Open Peeps sprite indices (zero flagged faces/limbs; includes pointing & mug poses). */
@@ -328,7 +329,10 @@ export function LocalsPicksSwimlane({
       </div>
 
       <KineticFeedLane driftDirection={1}>
-        {localPickCards.map(({ post, venue, handle, quote, spriteIdx, customAvatarUrl }) => {
+        {localPickCards.map(({ post, venue, handle, quote, spriteIdx, customAvatarUrl }, cardIdx) => {
+          const winter = isWinterThemeActive();
+          const showWinterBeanie = winter && cardIdx % 2 === 0;
+          const beanieFill = cardIdx === 2 ? "#2D5A3F" : "#E84A27";
           let spriteUri = customAvatarUrl || sprites[spriteIdx];
           if (spriteUri && spriteUri.startsWith("data:image/svg+xml")) {
             try {
@@ -426,8 +430,35 @@ export function LocalsPicksSwimlane({
                   {spriteUri && (
                     <div
                       data-living-avatar="true"
-                      className="w-[46px] h-[52px] shrink-0 overflow-visible pointer-events-none origin-bottom will-change-transform"
+                      className="relative w-[46px] h-[52px] shrink-0 overflow-visible pointer-events-none origin-bottom will-change-transform"
                     >
+                      {showWinterBeanie && (
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 32 20"
+                          className="pointer-events-none absolute -top-[4px] left-1/2 -translate-x-1/2 w-[26px] h-[16px] z-20 -rotate-[6deg] drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+                        >
+                          <circle cx="16" cy="3.5" r="2.8" fill="#FAF7F2" stroke="#181615" strokeWidth="1.5" />
+                          <path
+                            d="M 6 14 C 6 7, 10 4.5, 16 4.5 C 22 4.5, 26 7, 26 14 Z"
+                            fill={beanieFill}
+                            stroke="#181615"
+                            strokeWidth="1.7"
+                            strokeLinejoin="round"
+                          />
+                          <rect
+                            x="4.5"
+                            y="13"
+                            width="23"
+                            height="5"
+                            rx="2.5"
+                            fill="#FAF7F2"
+                            stroke="#181615"
+                            strokeWidth="1.6"
+                          />
+                          <path d="M 10 13.5 V 17.5 M 14 13.5 V 17.5 M 18 13.5 V 17.5 M 22 13.5 V 17.5" stroke="#181615" strokeWidth="1.1" />
+                        </svg>
+                      )}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={spriteUri}

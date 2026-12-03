@@ -1,5 +1,134 @@
 [
   {
+    "id": "amora-society",
+    "name": "Amora Society",
+    "address": "Youngs gate 9, 0181 Oslo",
+    "neighborhood": "sentrum",
+    "latitude": 59.9150222,
+    "longitude": 10.7504188,
+    "food_category": "dessert",
+    "icon": "waffle",
+    "spot_type": "cafe",
+    "google_place_id": "ChIJDVQ7_hFvQUYRSofuSnXaKSc",
+    "google_reviews_count": 54,
+    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
+    "place_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/beba49fa34b93f29c771640c1ec8.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/5d2b00a1cb9a7c280b1da2b069d8.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/e67983cda9b563f6b3ae2c73ebdc.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/581b2f565cd14547bbfe6ececf66.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/520ad9aa0d84221e04cf37a0bacf.webp"
+    ],
+    "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/amora-biscoff-waffle.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8615ddcd1eff7fe67be550e83ec4.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/beba49fa34b93f29c771640c1ec8.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/5d2b00a1cb9a7c280b1da2b069d8.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/e67983cda9b563f6b3ae2c73ebdc.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/581b2f565cd14547bbfe6ececf66.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/520ad9aa0d84221e04cf37a0bacf.webp"
+    ],
+    "price_level": "$$",
+    "google_rating": 4.6,
+    "signature_dish": "Biscoff Belgian Waffle",
+    "why_curated": "Late-night dessert café at Youngstorget open until 03:00 on weekends, serving loaded Belgian waffles and crêpes drenched in warm Lotus Biscoff, Kinder Bueno, and pistachio spreads.",
+    "verification_status": "pending",
+    "website_uri": "https://societyamora.com/",
+    "opening_hours_text": "Monday: 11:00 AM – 12:00 AM · Tuesday: 11:00 AM – 12:00 AM · Wednesday: 11:00 AM – 12:00 AM · Thursday: 11:00 AM – 12:00 AM · Friday: 11:00 AM – 3:00 AM · Saturday: 11:00 AM – 3:00 AM · Sunday: 11:00 AM – 12:00 AM",
+    "opening_hours": {
+      "mon": "11:00-00:00",
+      "tue": "11:00-00:00",
+      "wed": "11:00-00:00",
+      "thu": "11:00-00:00",
+      "fri": "11:00-03:00",
+      "sat": "11:00-03:00",
+      "sun": "11:00-00:00"
+    },
+    "notes": "Oslo Biscoff Guide (Preset 5) | Late-night dessert spot at Youngs gate 9; Biscoff Belgian Waffle listed at ~119 kr — verify live price before seeding.",
+    "dish_highlights": [
+      {
+        "id": "amora-society-dish-1",
+        "dish_name": "Biscoff Belgian Waffle",
+        "category": "dessert",
+        "price_nok": 119,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/amora-biscoff-waffle.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Crisp Belgian waffle loaded with warm melted Lotus Biscoff spread and crushed speculoos crumbs, served late into the night at Youngstorget.",
+        "taste_tags": [
+          "biscoff",
+          "waffle",
+          "late-night",
+          "dessert"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "smoothie-zone",
+    "name": "Smoothie Zone",
+    "address": "Bøkkerveien 6D, 0579 Oslo",
+    "neighborhood": "hasle",
+    "latitude": 59.9270994,
+    "longitude": 10.7948465,
+    "food_category": "dessert",
+    "icon": "dessert",
+    "spot_type": "cafe",
+    "google_place_id": "ChIJ61g9HLhvQUYRbV5VzkDOGFA",
+    "google_reviews_count": 108,
+    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
+    "place_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6ea49614b85be4d9a20c7d3d405e.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0f4e2d54129a1dda81fe14b7f5ff.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3a33fdcdf96dfcea67cd0b507a97.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0b30c83073ccb4b26b7b5afba44d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/761872501364a44545bc58c91e74.webp"
+    ],
+    "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6ea49614b85be4d9a20c7d3d405e.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0f4e2d54129a1dda81fe14b7f5ff.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3a33fdcdf96dfcea67cd0b507a97.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/0b30c83073ccb4b26b7b5afba44d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/761872501364a44545bc58c91e74.webp"
+    ],
+    "price_level": "$$",
+    "google_rating": 4.2,
+    "signature_dish": "Biscoff Crunch Açaí",
+    "why_curated": "Neighborhood smoothie and açaí bar at Vinslottet in Hasle crafting thick organic açaí bowls, including the Biscoff Crunch loaded with speculoos crumbs, dark chocolate, peanut butter, and Biscoff sauce.",
+    "verification_status": "pending",
+    "website_uri": "https://smoothiezone.no/",
+    "opening_hours_text": "Monday: 10:00 AM – 6:00 PM · Tuesday: 10:00 AM – 6:00 PM · Wednesday: 10:00 AM – 6:00 PM · Thursday: 10:00 AM – 6:00 PM · Friday: 10:00 AM – 6:00 PM · Saturday: 11:00 AM – 5:00 PM · Sunday: 11:00 AM – 5:00 PM",
+    "opening_hours": {
+      "mon": "10:00-18:00",
+      "tue": "10:00-18:00",
+      "wed": "10:00-18:00",
+      "thu": "10:00-18:00",
+      "fri": "10:00-18:00",
+      "sat": "11:00-17:00",
+      "sun": "11:00-17:00"
+    },
+    "notes": "Oslo Biscoff Guide (Preset 5) | Vinslottet Hasle; Biscoff Crunch Açaí verified at 154 kr on Favrit — pick/upload a dedicated bowl photo in Seeding Lab before seeding.",
+    "dish_highlights": [
+      {
+        "id": "smoothie-zone-dish-1",
+        "dish_name": "Biscoff Crunch Açaí",
+        "category": "dessert",
+        "price_nok": 154,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3bc2bc4a95025ba1f914df694e32.webp",
+        "is_verified_food_photo": false,
+        "review_text": "Thick organic açaí bowl layered with Lotus Biscoff sauce, crushed speculoos crumbs, dark chocolate, yogurt, banana, and peanut butter.",
+        "taste_tags": [
+          "biscoff",
+          "acai",
+          "bowl",
+          "sweet"
+        ]
+      }
+    ]
+  },
+  {
     "id": "felloni-piersante",
     "name": "Felloni & Piersante",
     "address": "Gøteborggata 1, 0566 Oslo",
@@ -272,7 +401,7 @@
         "dish_name": "Chicken Katsu Sando",
         "category": "street_sandwich",
         "price_nok": null,
-        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/9f23cf2fb6bf48e87ec5095e3d13.webp",
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/2b98d9f0b3fddfd0cfc47457.webp",
         "is_verified_food_photo": true,
         "review_text": "Crispy panko-fried chicken cutlet tucked into soft Japanese shokupan milk bread with shredded cabbage and honey-tonkatsu sauce.",
         "taste_tags": [
@@ -280,15 +409,16 @@
           "shokupan",
           "crispy"
         ],
-        "image_source": "google",
-        "is_ai_enhanced": false
+        "image_source": "web_search",
+        "is_ai_enhanced": false,
+        "source_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/2b98d9f0b3fddfd0cfc47457.webp"
       },
       {
         "id": "pan-by-bread-n-butter-dish-2",
         "dish_name": "Pork Katsu Sando",
         "category": "street_sandwich",
         "price_nok": null,
-        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/74f24e27e40e36fa4dbca22f4179.webp",
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/90eac87e87192c72b777b46e.webp",
         "is_verified_food_photo": true,
         "review_text": "Thick golden-crusted pork katsu layered cleanly between crustless milk-bread slices with tangy tonkatsu glaze.",
         "taste_tags": [
@@ -296,8 +426,9 @@
           "katsu-sando",
           "savory"
         ],
-        "image_source": "google",
-        "is_ai_enhanced": false
+        "image_source": "web_search",
+        "is_ai_enhanced": false,
+        "source_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/90eac87e87192c72b777b46e.webp"
       }
     ],
     "photo_vision_tags": {
@@ -357,6 +488,8 @@
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/ea9b91efedd512c1ec965218e232.webp"
     ],
     "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/e865f0249db9cb65aa4a3fdc.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/016a0015cccc60c4de27e401.webp",
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/02851c5de053158099d8a7839011.webp",
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/bdf562bb2aa4185fd2bda8858c64.webp",
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/212ef97f841f3a4867f4e8474e1e.webp",
@@ -394,9 +527,59 @@
           "porchetta",
           "brioche",
           "heavyweight"
-        ]
+        ],
+        "image_source": "google",
+        "is_ai_enhanced": false
+      },
+      {
+        "id": "ugly-duckling-oslo-dish-mx0i0djy",
+        "dish_name": "Duck Sandwich",
+        "category": "street_sandwich",
+        "price_nok": 255,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/016a0015cccc60c4de27e401.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Duck confit served in a brioche bun with red cabbage salad, pickles, and tarragon mayo.",
+        "taste_tags": [
+          "savory",
+          "crispy duck",
+          "tangy"
+        ],
+        "image_source": "web_search",
+        "source_url": "https://www.udoslo.com/_next/image?url=%2Fimages%2Fcarousel%2FDSC00044_red.jpg&w=3840&q=75",
+        "is_ai_enhanced": false
+      },
+      {
+        "id": "ugly-duckling-oslo-dish-mx0i0izp",
+        "dish_name": "Porchetta Sandwich",
+        "category": "street_sandwich",
+        "price_nok": 255,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/e865f0249db9cb65aa4a3fdc.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Crispy porchetta served on a soft bun with savory fillings.",
+        "taste_tags": [
+          "crispy",
+          "pork",
+          "savory"
+        ],
+        "image_source": "web_search",
+        "source_url": "https://lookaside.instagram.com/seo/google_widget/crawler/?media_id=3642528470906695708",
+        "is_ai_enhanced": false
       }
-    ]
+    ],
+    "photo_vision_tags": {
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/e865f0249db9cb65aa4a3fdc.webp": {
+        "bucket": "food",
+        "source": "web_search"
+      },
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/016a0015cccc60c4de27e401.webp": {
+        "bucket": "food",
+        "source": "web_search"
+      },
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/cf4b4df15adf57a1352bbf9b.webp": {
+        "bucket": "food",
+        "source": "web_search"
+      }
+    }
   },
   {
     "id": "albertino-sandwich",
@@ -505,9 +688,9 @@
     ],
     "price_level": "$$",
     "google_rating": 4.6,
-    "signature_dish": "The Reuben (Smoked Pastrami Beef Cheek)",
+    "signature_dish": "Birdman's Burger",
     "why_curated": "Lowkey St. Hanshaugen neighborhood deli known for house-smoked meats, sourdough bread, and one of Oslo's heaviest pastrami beef cheek Reubens.",
-    "verification_status": "pending",
+    "verification_status": "seeded",
     "website_uri": "https://www.waydownsouth.no/down-south-deli-menu",
     "opening_hours_text": "Monday: Closed · Tuesday: Closed · Wednesday: 4:00 – 9:00 PM · Thursday: 4:00 – 9:00 PM · Friday: 4:00 – 9:00 PM · Saturday: 1:00 – 8:00 PM · Sunday: 11:00 AM – 6:00 PM",
     "opening_hours": {
@@ -520,18 +703,38 @@
     "notes": "Sandwich Ad Research Batch (Nov 2026) | Listed ~249-289 kr for The Reuben; confirm counter price before seeding.",
     "dish_highlights": [
       {
-        "id": "down-south-deli-dish-1",
-        "dish_name": "The Reuben (Smoked Pastrami Beef Cheek)",
-        "category": "street_sandwich",
-        "price_nok": 249,
-        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/cc7507cb9ffe9af8287565a52a98.webp",
-        "is_verified_food_photo": false,
-        "review_text": "House-smoked pastrami beef cheek, melted Gruyère, sauerkraut, and dressing pressed between toasted sourdough slices.",
+        "id": "down-south-deli-dish-birdman",
+        "dish_name": "Birdman's Burger",
+        "category": "fried_chicken",
+        "price_nok": 269,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/df8542ba9229879435ce23c8ddd9.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Southern BBQ crew sleeper fried chicken burger from the Way Down South kitchen.",
         "taste_tags": [
-          "smoked-meat",
-          "reuben",
-          "sourdough"
-        ]
+          "fried-chicken",
+          "southern-bbq",
+          "burger"
+        ],
+        "image_source": "google",
+        "source_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/df8542ba9229879435ce23c8ddd9.webp",
+        "is_ai_enhanced": false
+      },
+      {
+        "id": "down-south-deli-dish-thighs",
+        "dish_name": "Crispy Fried Chicken Thighs w/ House Rantziki",
+        "category": "fried_chicken",
+        "price_nok": 279,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/384a411262e31fe113c923acc79b.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Golden crispy fried chicken thighs paired with house rantziki sauce.",
+        "taste_tags": [
+          "fried-chicken",
+          "rantziki",
+          "crispy"
+        ],
+        "image_source": "google",
+        "source_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/384a411262e31fe113c923acc79b.webp",
+        "is_ai_enhanced": false
       }
     ]
   },
@@ -3688,18 +3891,13 @@
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/98c177740b4c07326436649a226a.webp"
     ],
     "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/b59dcf72ff2298f7428b402f.webp",
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/215c168825be15d2f46be109ef9f.webp",
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/d21d746a16b849a832de7a42ddd1.webp",
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/42376cf43d7fd3c300215405ba89.webp",
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3c91ef8b1ab61ae9de54b890fe05.webp",
       "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/25adb21bb9b5e124fabe67771198.webp",
-      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/98c177740b4c07326436649a226a.webp",
-      "https://imageproxy.wolt.com/assets/67461a6aab658c0e88eb06f3",
-      "https://imageproxy.wolt.com/assets/67461aa00b1ec17f7e2ec1af",
-      "https://imageproxy.wolt.com/assets/67461aab0b1ec17f7e2ec1b2",
-      "https://imageproxy.wolt.com/assets/67461a950b1ec17f7e2ec1ac",
-      "https://imageproxy.wolt.com/assets/67461a7aab658c0e88eb06fc",
-      "https://imageproxy.wolt.com/assets/67461acd059cf11adfa5e5af"
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/98c177740b4c07326436649a226a.webp"
     ],
     "google_place_id": "ChIJ5YAKCQ1tQUYRLvSXPOQzXKQ",
     "google_reviews_count": 395,
@@ -3722,7 +3920,9 @@
           "steamed",
           "juicy",
           "springy"
-        ]
+        ],
+        "image_source": "google",
+        "is_ai_enhanced": false
       },
       {
         "id": "yum-cha-dish-2",
@@ -3750,7 +3950,13 @@
           "savory"
         ]
       }
-    ]
+    ],
+    "photo_vision_tags": {
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/web-ingest/b59dcf72ff2298f7428b402f.webp": {
+        "bucket": "food",
+        "source": "web_search"
+      }
+    }
   },
   {
     "id": "miso-ramen",
@@ -5208,6 +5414,71 @@
           "cheesy",
           "savory"
         ]
+      }
+    ]
+  },
+  {
+    "id": "hot-temper",
+    "name": "Hot Temper",
+    "address": "Nordre gate 24, 0551 Oslo",
+    "neighborhood": "grunerlokka",
+    "latitude": 59.921160300000004,
+    "longitude": 10.758498999999999,
+    "food_category": "fried_chicken",
+    "icon": "fried_chicken",
+    "spot_type": "restaurant",
+    "google_place_id": "ChIJMZTBm7RvQUYRBYmt81MNXQo",
+    "google_reviews_count": 732,
+    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6a7e5d73569a5c3df321a51feb5e.webp",
+    "place_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6a7e5d73569a5c3df321a51feb5e.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/4c544566e418a4586b7a50e52fb3.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/951ac6496e61d31d883eb02f9dbe.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/e60867045596657f19002241d76d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/c250e7ac8f6ab3c566d60cd13aba.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/51e28688849dd7da6bc8c14301d6.webp"
+    ],
+    "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6a7e5d73569a5c3df321a51feb5e.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/4c544566e418a4586b7a50e52fb3.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/951ac6496e61d31d883eb02f9dbe.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/e60867045596657f19002241d76d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/c250e7ac8f6ab3c566d60cd13aba.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/51e28688849dd7da6bc8c14301d6.webp"
+    ],
+    "price_level": "$$",
+    "google_rating": 4.6,
+    "signature_dish": "Nugget Roulette",
+    "why_curated": "Nashville buttermilk fried chicken & crunchy nuggets in Grünerløkka paired with housemade roast chicken gravy (79 kr) and spicy Nugget Roulette (150 kr).",
+    "verification_status": "seeded",
+    "website_uri": "http://hottemper.no/",
+    "opening_hours_text": "Monday: 4:00 – 9:00 PM · Tuesday: Closed · Wednesday: 4:00 – 9:00 PM · Thursday: 4:00 – 9:00 PM · Friday: 4:00 – 9:00 PM · Saturday: 2:00 – 9:30 PM · Sunday: 2:00 – 9:00 PM",
+    "opening_hours": {
+      "mon": "16:00-21:00",
+      "wed": "16:00-21:00",
+      "thu": "16:00-21:00",
+      "fri": "16:00-21:00",
+      "sat": "14:00-21:30",
+      "sun": "14:00-21:00"
+    },
+    "notes": "KFC Storo Video Ad Batch (Nov 2026) | Staged for manual Seeding Lab curation & photo pick.",
+    "dish_highlights": [
+      {
+        "id": "hot-temper-dish-1",
+        "dish_name": "Nugget Roulette",
+        "category": "fried_chicken",
+        "price_nok": 150,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/951ac6496e61d31d883eb02f9dbe.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Crispy buttermilk fried chicken nuggets in Grünerløkka — fun shareable heat challenge.",
+        "taste_tags": [
+          "nashville-hot",
+          "crispy",
+          "buttermilk"
+        ],
+        "image_source": "google",
+        "source_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/951ac6496e61d31d883eb02f9dbe.webp",
+        "is_ai_enhanced": false
       }
     ]
   }

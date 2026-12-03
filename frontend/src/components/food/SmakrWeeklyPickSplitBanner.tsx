@@ -3,6 +3,7 @@
 import React from "react";
 import { useCityPulseStore } from "@/store/useCityPulseStore";
 import { formatOsloLocation } from "@/lib/location";
+import { isWinterThemeActive } from "@/lib/seasonalTheme";
 
 interface SmakrWeeklyPickSplitBannerProps {
   className?: string;
@@ -61,6 +62,7 @@ export function SmakrWeeklyPickSplitBanner({
   };
 
   const dishImage = weeklyPick.dish_image || venue?.cover_image_url || "";
+  const winter = isWinterThemeActive();
 
   return (
     <div className={`col-span-full ${className}`}>
@@ -79,9 +81,9 @@ export function SmakrWeeklyPickSplitBanner({
         <div className="w-[92px] shrink-0 flex items-end justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/mascot/smakr-pick-pointing.svg"
+            src={winter ? "/mascot/smakr-rudolf-pointing.svg" : "/mascot/smakr-pick-pointing.svg"}
             alt="Smakr Pick Pointing Mascot"
-            className="w-[96px] h-[112px] object-contain pointer-events-none"
+            className={`w-[96px] ${winter ? "h-[120px]" : "h-[112px]"} object-contain object-bottom pointer-events-none`}
           />
         </div>
 

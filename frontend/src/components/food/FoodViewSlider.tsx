@@ -5,6 +5,7 @@ import { Utensils, Compass, Plus } from "lucide-react";
 import { motion } from "motion/react";
 import { useCityPulseStore } from "@/store/useCityPulseStore";
 import { trackEvent } from "@/lib/analytics";
+import { isWinterThemeActive } from "@/lib/seasonalTheme";
 
 interface FoodViewSliderProps {
   dishesCount: number;
@@ -27,6 +28,7 @@ export function FoodViewSlider({
 
   const isMapActive = viewMode === "map";
   const isFeedActive = !isMapActive;
+  const winter = isWinterThemeActive();
 
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const handledPointerRef = useRef(false);
@@ -105,7 +107,7 @@ export function FoodViewSlider({
       aria-label="Feed and Map navigation"
       data-bottom-dock="true"
       onClick={(e) => e.stopPropagation()}
-      className={`pointer-events-auto select-none bg-[#FAF7F2] dark:bg-[#181615] border border-[#E4D9C8] dark:border-white/15 shadow-lg rounded-full h-11 px-1.5 py-1 flex items-center gap-1.5 ${className}`}
+      className={`relative pointer-events-auto select-none bg-[#FAF7F2] dark:bg-[#181615] border border-[#E4D9C8] dark:border-white/15 shadow-lg rounded-full h-11 px-1.5 py-1 flex items-center gap-1.5 ${className}`}
       style={{
         WebkitTouchCallout: "none",
         WebkitUserSelect: "none",
@@ -113,6 +115,36 @@ export function FoodViewSlider({
         touchAction: "manipulation",
       }}
     >
+      {winter && (
+        <>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 58 12"
+            className="pointer-events-none absolute -top-[4px] left-3 w-[48px] h-[10px] z-30 drop-shadow-[0_1px_1px_rgba(24,22,21,0.08)]"
+          >
+            <path
+              d="M 2 7 C 6 2, 16 1, 26 4 C 34 6, 44 2, 54 5.5 C 56 7, 52 9.5, 46 8.5 C 40 7.5, 36 10.5, 29 9.5 C 22 8.5, 16 10.5, 10 9 C 5 8, 2 8.5, 2 7 Z"
+              fill="#FFFFFF"
+              stroke="#D8E3EE"
+              strokeWidth="1.1"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 58 12"
+            className="pointer-events-none absolute -top-[4px] right-3 w-[48px] h-[10px] z-30 drop-shadow-[0_1px_1px_rgba(24,22,21,0.08)]"
+          >
+            <path
+              d="M 4 5.5 C 14 2, 24 6, 32 4 C 42 1, 52 2, 56 7 C 56 8.5, 53 8, 48 9 C 42 10.5, 36 8.5, 29 9.5 C 22 10.5, 18 7.5, 12 8.5 C 6 9.5, 2 7, 4 5.5 Z"
+              fill="#FFFFFF"
+              stroke="#D8E3EE"
+              strokeWidth="1.1"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </>
+      )}
       {/* 1. Feed Tab — expanding accordion pill */}
       <button
         type="button"

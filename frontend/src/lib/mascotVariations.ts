@@ -2,6 +2,7 @@ export interface SavedMascotVariation {
   id:
     | "pointing-sherpa"
     | "pointing-scarf"
+    | "pointing-rudolf"
     | "pointing-puffer"
     | "thinking-tee"
     | "norwegian-sweater"
@@ -38,6 +39,15 @@ export const SAVED_MASCOT_VARIATIONS: readonly SavedMascotVariation[] = [
     outfit: "Burnt Paprika Fringe Scarf over Sherpa",
     svgUrl: "/mascot/smakr-jacket-scarf.svg",
     filename: "smakr-jacket-scarf.svg",
+  },
+  {
+    id: "pointing-rudolf",
+    label: "Rudolf Sherpa + Winter Scarf",
+    shortLabel: "Rudolf Pointing",
+    pose: "Pointing",
+    outfit: "Reindeer Antlers, Burnt Paprika Nose & Fringe Scarf",
+    svgUrl: "/mascot/smakr-rudolf-pointing.svg",
+    filename: "smakr-rudolf-pointing.svg",
   },
   {
     id: "pointing-puffer",

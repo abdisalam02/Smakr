@@ -236,8 +236,10 @@ export const ICON_REGISTRY: Record<string, IconEntry> = {
     id: "waffle",
     kind: "dish",
     label: "Waffle",
+    webp: "/icons/food/waffle.webp",
     parent: "pastries_bakery",
     svg: `<circle cx="12" cy="12" r="9" fill="#FAF7F2" stroke="#181615" stroke-width="1.8"/><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#E84A27" stroke-width="1.5"/>`,
+    aliases: ["vafler", "brunost_waffle"],
   },
   naan: {
     id: "naan",
@@ -386,6 +388,14 @@ export const ICON_REGISTRY: Record<string, IconEntry> = {
     parent: "sandwiches_handhelds",
     aliases: ["corn_dog", "corndog"],
   },
+  fries: {
+    id: "fries",
+    kind: "dish",
+    label: "Crispy Fries",
+    webp: "/icons/food/fries.webp",
+    parent: "sandwiches_handhelds",
+    aliases: ["rosemary_fries", "pommes_frites"],
+  },
   kbbq: {
     id: "kbbq",
     kind: "dish",
@@ -478,6 +488,14 @@ export const ICON_REGISTRY: Record<string, IconEntry> = {
     label: "Dessert & Pastry",
     parent: "sweets_frozen",
     svg: `<path d="M12 21L7 12H17L12 21Z" fill="#FAF7F2" stroke="#181615" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="8.5" r="4" fill="#E84A27" stroke="#181615" stroke-width="1.5"/>`,
+  },
+  crepe: {
+    id: "crepe",
+    kind: "dish",
+    label: "Crêpes & Galettes",
+    webp: "/icons/food/crepe.webp",
+    parent: "sweets_frozen",
+    aliases: ["crepes", "galette"],
   },
   drinks: {
     id: "drinks",

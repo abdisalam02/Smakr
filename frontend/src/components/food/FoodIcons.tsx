@@ -174,6 +174,12 @@ SMAKR_ICON_SVG_BODIES.corn_dog = SMAKR_ICON_SVG_BODIES.korean_corndog;
 SMAKR_ICON_SVG_BODIES.corndog = SMAKR_ICON_SVG_BODIES.korean_corndog;
 SMAKR_ICON_SVG_BODIES.vietnamese = `<image href="/icons/food/vietnamese.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
 SMAKR_ICON_SVG_BODIES.pho = `<image href="/icons/food/vietnamese.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
+SMAKR_ICON_SVG_BODIES.fries = `<image href="/icons/food/fries.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
+SMAKR_ICON_SVG_BODIES.rosemary_fries = SMAKR_ICON_SVG_BODIES.fries;
+SMAKR_ICON_SVG_BODIES.waffle = `<image href="/icons/food/waffle.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
+SMAKR_ICON_SVG_BODIES.vafler = SMAKR_ICON_SVG_BODIES.waffle;
+SMAKR_ICON_SVG_BODIES.crepe = `<image href="/icons/food/crepe.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
+SMAKR_ICON_SVG_BODIES.crepes = SMAKR_ICON_SVG_BODIES.crepe;
 SMAKR_ICON_SVG_BODIES.street_food = `<image href="/icons/food/street_food.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
 SMAKR_ICON_SVG_BODIES.rice_bowls = SMAKR_ICON_SVG_BODIES.mandi_rice;
 SMAKR_ICON_SVG_BODIES.dim_sum = SMAKR_ICON_SVG_BODIES.dumplings;
@@ -283,6 +289,12 @@ export const DISH_ICON_WEBP: Record<string, string> = {
   vietnamese: "/icons/food/vietnamese.webp",
   pho: "/icons/food/vietnamese.webp",
   street_food: "/icons/food/street_food.webp",
+  fries: "/icons/food/fries.webp",
+  rosemary_fries: "/icons/food/fries.webp",
+  waffle: "/icons/food/waffle.webp",
+  vafler: "/icons/food/waffle.webp",
+  crepe: "/icons/food/crepe.webp",
+  crepes: "/icons/food/crepe.webp",
 };
 
 export const FILTER_CATEGORY_WEBP: Record<string, string> = {
@@ -344,6 +356,12 @@ export const CUSTOM_VECTOR_ICONS = new Set([
   "dumplings",
   "matcha",
   "street_food",
+  "fries",
+  "rosemary_fries",
+  "waffle",
+  "vafler",
+  "crepe",
+  "crepes",
   "dessert",
   "cheesecake",
   "basque_cheesecake",

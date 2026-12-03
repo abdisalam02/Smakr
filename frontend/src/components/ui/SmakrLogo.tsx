@@ -12,6 +12,11 @@ export default function SmakrLogo({
   variant = "solid-orange",
   className = "",
 }: SmakrLogoProps) {
+  const boldStrokeStyle: React.CSSProperties = {
+    WebkitTextStroke: "0.042em currentColor",
+    paintOrder: "stroke fill",
+  };
+
   return (
     <Link
       href="/"
@@ -20,24 +25,35 @@ export default function SmakrLogo({
     >
       {/* Variant 1: Uniform All-Caps Burnt Paprika (Default) */}
       {variant === "solid-orange" && (
-        <span className="font-comico text-base sm:text-[17px] tracking-wide text-[#e84a27] transition-transform duration-150 group-hover:scale-105">
+        <span
+          className="font-comico text-base sm:text-[17px] tracking-[0.06em] text-[#e84a27] transition-transform duration-150 group-hover:scale-105"
+          style={boldStrokeStyle}
+        >
           SMAKR
         </span>
       )}
 
       {/* Variant 2: Big Orange S with Dark Espresso MAKR */}
       {variant === "big-s" && (
-        <span className="font-comico flex items-baseline tracking-wide">
-          <span className="text-xl text-[#e84a27] mr-[1px]">S</span>
-          <span className="text-base text-[#2B1810] dark:text-neutral-200">MAKR</span>
+        <span className="font-comico flex items-baseline tracking-[0.06em]">
+          <span className="text-xl text-[#e84a27] mr-[1px]" style={boldStrokeStyle}>
+            S
+          </span>
+          <span className="text-base text-[#2B1810] dark:text-neutral-200" style={boldStrokeStyle}>
+            MAKR
+          </span>
         </span>
       )}
 
       {/* Variant 3: Two-tone SMA (Orange) + KR (Espresso) */}
       {variant === "two-tone" && (
-        <span className="font-comico text-base sm:text-[17px] tracking-wide">
-          <span className="text-[#e84a27]">SMA</span>
-          <span className="text-[#2B1810] dark:text-neutral-200">KR</span>
+        <span className="font-comico text-base sm:text-[17px] tracking-[0.06em]">
+          <span className="text-[#e84a27]" style={boldStrokeStyle}>
+            SMA
+          </span>
+          <span className="text-[#2B1810] dark:text-neutral-200" style={boldStrokeStyle}>
+            KR
+          </span>
         </span>
       )}
 

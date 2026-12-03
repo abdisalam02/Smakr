@@ -2,12 +2,23 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import { toBlob } from "html-to-image";
-import { Download, Loader2, Maximize2, Snowflake, Sparkles, Ticket, X } from "lucide-react";
+import { Cookie, Download, Loader2, Maximize2, SlidersHorizontal, Snowflake, Sparkles, Ticket, TreePine, Type, X } from "lucide-react";
 import { comico, anton } from "@/lib/fonts";
 import { SmakrMascotRig } from "@/components/studio/SmakrMascotRig";
 import { OFFICIAL_SMAKR_MASCOT_CONFIG } from "@/lib/officialSmakrMascot";
+import { VinterlandCravingsSlideCanvas } from "@/components/studio/VinterlandCravingsSlideCanvas";
+import {
+  BISCOFF_FONT_VARIANTS,
+  BiscoffOsloSlideCanvas,
+  DEFAULT_BISCOFF_DECLUTTER,
+  LEGACY_BISCOFF_DECLUTTER,
+  type BiscoffDeclutterOptions,
+  type BiscoffDishEchoMode,
+  type BiscoffFontVariantId,
+  type BiscoffMapStyleMode,
+} from "@/components/studio/BiscoffOsloSlideCanvas";
 
-export type StoryPresetId = "how-smakr-works" | "oslo-snowfall-bowls" | "oslo-popup-radar";
+export type StoryPresetId = "biscoff-oslo" | "vinterland-cravings" | "how-smakr-works" | "oslo-snowfall-bowls" | "oslo-popup-radar";
 export type StoryAspectId = "1:1" | "4:5" | "3:4" | "9:16";
 
 function getStoryNativeHeight(aspect: StoryAspectId): number {
@@ -18,6 +29,8 @@ function getStoryNativeHeight(aspect: StoryAspectId): number {
 }
 
 const STORY_PRESET_LABELS: Record<StoryPresetId, string> = {
+  "biscoff-oslo": "🍪 Oslo Biscoff Guide — 3 Slides",
+  "vinterland-cravings": "🎄 Jul i Vinterland Cravings — 3 Slides",
   "how-smakr-works": "How Smakr Works (5 Slides)",
   "oslo-snowfall-bowls": "❄️ Early Snow: 3 Steaming Bowls — 2 Slides",
   "oslo-popup-radar": "🎟️ Oslo Pop-Up Radar: U Wan Sum, Mint on Wheels & Crantz — 4 Slides",
@@ -324,6 +337,18 @@ const POPUP_SLIDE_META: SlideMetaEntry[] = [
   { num: 4, pillLabel: "04 · CRANTZ COOKIES", fileSlug: "smakr_popup_slide_04_crantz" },
 ];
 
+const VINTERLAND_SLIDE_META: SlideMetaEntry[] = [
+  { num: 1, pillLabel: "01 · VINTERLAND TWILIGHT INTRO", fileSlug: "smakr_vinterland_slide_01" },
+  { num: 2, pillLabel: "02 · SAVORY & CLASSIC SPOTS", fileSlug: "smakr_vinterland_slide_02" },
+  { num: 3, pillLabel: "03 · SWEET FINISH + WINTER MAP", fileSlug: "smakr_vinterland_slide_03" },
+];
+
+const BISCOFF_SLIDE_META: SlideMetaEntry[] = [
+  { num: 1, pillLabel: "01 · BISCOFF DRIP INTRO", fileSlug: "smakr_biscoff_slide_01" },
+  { num: 2, pillLabel: "02 · COOKIES, AÇAÍ & MATCHA", fileSlug: "smakr_biscoff_slide_02" },
+  { num: 3, pillLabel: "03 · WAFFLES & CHEESECAKE", fileSlug: "smakr_biscoff_slide_03" },
+];
+
 interface PopupPolaroidCard {
   id: string;
   img: string;
@@ -442,8 +467,10 @@ const WORDMARK_STYLE: React.CSSProperties = {
   fontFamily: `${comico.style.fontFamily}, sans-serif`,
   fontSize: 48,
   color: "#e84a27",
-  letterSpacing: "0.05em",
+  letterSpacing: "0.06em",
   lineHeight: 1,
+  WebkitTextStroke: "0.042em currentColor",
+  paintOrder: "stroke fill",
   filter:
     "drop-shadow(2px 0 0 rgba(255,255,255,0.92)) drop-shadow(-2px 0 0 rgba(255,255,255,0.92)) drop-shadow(0 2px 0 rgba(255,255,255,0.92)) drop-shadow(0 -2px 0 rgba(255,255,255,0.92))",
 };
@@ -4516,31 +4543,39 @@ function StorySlideCanvas({
 }
 
 export function CarouselStoryDeck() {
-  const [presetId, setPresetId] = useState<StoryPresetId>("how-smakr-works");
+  const [presetId, setPresetId] = useState<StoryPresetId>("biscoff-oslo");
   const [aspect, setAspect] = useState<StoryAspectId>("4:5");
+  const [biscoffFont, setBiscoffFont] = useState<BiscoffFontVariantId>("pally");
+  const [biscoffDeclutter, setBiscoffDeclutter] = useState<BiscoffDeclutterOptions>(
+    DEFAULT_BISCOFF_DECLUTTER
+  );
   const [focusedSlide, setFocusedSlide] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
   const [exportingNum, setExportingNum] = useState<number | "all" | null>(null);
 
   const slideRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const activeSlides =
-    presetId === "oslo-snowfall-bowls"
-      ? SNOWFALL_SLIDE_META
-      : presetId === "oslo-popup-radar"
-        ? POPUP_SLIDE_META
-        : SLIDE_META;
+    presetId === "biscoff-oslo"
+      ? BISCOFF_SLIDE_META
+      : presetId === "vinterland-cravings"
+        ? VINTERLAND_SLIDE_META
+        : presetId === "oslo-snowfall-bowls"
+          ? SNOWFALL_SLIDE_META
+          : presetId === "oslo-popup-radar"
+            ? POPUP_SLIDE_META
+            : SLIDE_META;
   const activePresetLabel = STORY_PRESET_LABELS[presetId];
   const is916 = aspect === "9:16";
   const is11 = aspect === "1:1";
   const nativeH = getStoryNativeHeight(aspect);
-  // Scale 2-slide decks larger for comfortable inspection while fitting 5-slide decks side-by-side
+  // Scale 2- and 3-slide decks larger for comfortable inspection while fitting 5-slide decks side-by-side
   const previewScale =
-    activeSlides.length === 2
+    activeSlides.length <= 3
       ? is916
-        ? 0.285
+        ? 0.275
         : is11
           ? 0.34
-          : 0.315
+          : 0.305
       : is916
         ? 0.24
         : is11
@@ -4555,7 +4590,16 @@ export function CarouselStoryDeck() {
   };
 
   const renderSlideCanvas = (slideNum: 1 | 2 | 3 | 4 | 5) =>
-    presetId === "oslo-snowfall-bowls" ? (
+    presetId === "biscoff-oslo" ? (
+      <BiscoffOsloSlideCanvas
+        slideNum={slideNum === 2 || slideNum === 3 ? slideNum : 1}
+        aspect={aspect}
+        fontVariant={biscoffFont}
+        declutter={biscoffDeclutter}
+      />
+    ) : presetId === "vinterland-cravings" ? (
+      <VinterlandCravingsSlideCanvas slideNum={slideNum === 2 || slideNum === 3 ? slideNum : 1} aspect={aspect} />
+    ) : presetId === "oslo-snowfall-bowls" ? (
       <EarlySnowSlideCanvas slideNum={slideNum === 2 ? 2 : 1} aspect={aspect} />
     ) : presetId === "oslo-popup-radar" ? (
       <PopupRadarSlideCanvas slideNum={slideNum === 2 || slideNum === 3 || slideNum === 4 ? slideNum : 1} aspect={aspect} />
@@ -4660,6 +4704,32 @@ export function CarouselStoryDeck() {
             <Ticket className="w-3.5 h-3.5" />
             <span>Preset 3: {STORY_PRESET_LABELS["oslo-popup-radar"]}</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => selectPreset("vinterland-cravings")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              presetId === "vinterland-cravings"
+                ? "bg-[#e84a27] text-white shadow-sm"
+                : "bg-white/5 text-zinc-300 hover:bg-white/10"
+            }`}
+          >
+            <TreePine className="w-3.5 h-3.5" />
+            <span>Preset 4: {STORY_PRESET_LABELS["vinterland-cravings"]}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectPreset("biscoff-oslo")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              presetId === "biscoff-oslo"
+                ? "bg-[#e84a27] text-white shadow-sm"
+                : "bg-white/5 text-zinc-300 hover:bg-white/10"
+            }`}
+          >
+            <Cookie className="w-3.5 h-3.5" />
+            <span>Preset 5: {STORY_PRESET_LABELS["biscoff-oslo"]}</span>
+          </button>
         </div>
 
         {/* Aspect + Batch Export */}
@@ -4722,6 +4792,161 @@ export function CarouselStoryDeck() {
           </button>
         </div>
       </div>
+
+      {/* Headline & Dish Font Switcher + Slides 2 & 3 Declutter Toggles for Preset 5 (Biscoff) */}
+      {presetId === "biscoff-oslo" && (
+        <div className="space-y-2.5 mb-5">
+          <div className="rounded-2xl bg-[#1C1A18] border border-white/10 px-3.5 py-2.5 flex flex-wrap items-center gap-2 shadow-lg">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 mr-1">
+              <Type className="w-3.5 h-3.5 text-[#e84a27]" />
+              Headline &amp; Dish Font
+            </span>
+            {BISCOFF_FONT_VARIANTS.map((variant) => {
+              const active = biscoffFont === variant.id;
+              return (
+                <button
+                  key={variant.id}
+                  type="button"
+                  onClick={() => setBiscoffFont(variant.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#FAF7F2] text-[#2B1810] shadow-sm"
+                      : "bg-white/5 text-zinc-300 hover:bg-white/10"
+                  }`}
+                  style={{ fontFamily: variant.fontFamily }}
+                >
+                  {variant.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="rounded-2xl bg-[#1C1A18] border border-white/10 px-3.5 py-2.5 flex flex-wrap items-center gap-2 shadow-lg">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 mr-1">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#e84a27]" />
+              Slide 2 &amp; 3 Toggles
+            </span>
+
+            {/* Quick All New / All Old Presets */}
+            <div className="inline-flex items-center rounded-xl bg-black/30 p-0.5 border border-white/10">
+              <button
+                type="button"
+                onClick={() => setBiscoffDeclutter(DEFAULT_BISCOFF_DECLUTTER)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  biscoffDeclutter.mapStyle === DEFAULT_BISCOFF_DECLUTTER.mapStyle &&
+                  biscoffDeclutter.textHalos === DEFAULT_BISCOFF_DECLUTTER.textHalos &&
+                  biscoffDeclutter.dishEchoes === DEFAULT_BISCOFF_DECLUTTER.dishEchoes &&
+                  biscoffDeclutter.subtleBiscuits === DEFAULT_BISCOFF_DECLUTTER.subtleBiscuits
+                    ? "bg-[#e84a27] text-white"
+                    : "text-zinc-300 hover:text-white"
+                }`}
+              >
+                All New (Calm)
+              </button>
+              <button
+                type="button"
+                onClick={() => setBiscoffDeclutter(LEGACY_BISCOFF_DECLUTTER)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  biscoffDeclutter.mapStyle === LEGACY_BISCOFF_DECLUTTER.mapStyle &&
+                  biscoffDeclutter.textHalos === LEGACY_BISCOFF_DECLUTTER.textHalos &&
+                  biscoffDeclutter.dishEchoes === LEGACY_BISCOFF_DECLUTTER.dishEchoes &&
+                  biscoffDeclutter.subtleBiscuits === LEGACY_BISCOFF_DECLUTTER.subtleBiscuits
+                    ? "bg-white/20 text-white"
+                    : "text-zinc-300 hover:text-white"
+                }`}
+              >
+                All Old (Busy)
+              </button>
+            </div>
+
+            {/* Map Opacity 3-way */}
+            <div className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2 py-1 border border-white/10">
+              <span className="text-[10.5px] font-bold text-zinc-400 mr-1">Map:</span>
+              {(
+                [
+                  { id: "plain", label: "Cream" },
+                  { id: "subtle", label: "14% (New)" },
+                  { id: "vivid", label: "44% (Old)" },
+                ] as Array<{ id: BiscoffMapStyleMode; label: string }>
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() =>
+                    setBiscoffDeclutter((prev) => ({ ...prev, mapStyle: m.id }))
+                  }
+                  className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    biscoffDeclutter.mapStyle === m.id
+                      ? "bg-[#FAF7F2] text-[#2B1810]"
+                      : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Dish Shadow Size 3-way */}
+            <div className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2 py-1 border border-white/10">
+              <span className="text-[10.5px] font-bold text-zinc-400 mr-1">Dish Shadows:</span>
+              {(
+                [
+                  { id: "off", label: "Off" },
+                  { id: "compact", label: "Small 1.15× (New)" },
+                  { id: "large", label: "Big 1.5× (Old)" },
+                ] as Array<{ id: BiscoffDishEchoMode; label: string }>
+              ).map((e) => (
+                <button
+                  key={e.id}
+                  type="button"
+                  onClick={() =>
+                    setBiscoffDeclutter((prev) => ({ ...prev, dishEchoes: e.id }))
+                  }
+                  className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    biscoffDeclutter.dishEchoes === e.id
+                      ? "bg-[#FAF7F2] text-[#2B1810]"
+                      : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  {e.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Individual New vs Old toggles */}
+            <button
+              type="button"
+              onClick={() =>
+                setBiscoffDeclutter((prev) => ({ ...prev, textHalos: !prev.textHalos }))
+              }
+              className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                !biscoffDeclutter.textHalos
+                  ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"
+                  : "bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10"
+              }`}
+            >
+              Text Halos: {biscoffDeclutter.textHalos ? "On (Old)" : "Off (New)"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setBiscoffDeclutter((prev) => ({
+                  ...prev,
+                  subtleBiscuits: !prev.subtleBiscuits,
+                }))
+              }
+              className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                biscoffDeclutter.subtleBiscuits
+                  ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200"
+                  : "bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10"
+              }`}
+            >
+              Biscuits: {biscoffDeclutter.subtleBiscuits ? "Small 148px (New)" : "Giant 364px (Old)"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Slide Overview Row */}
       <div className="flex flex-wrap justify-center gap-5">

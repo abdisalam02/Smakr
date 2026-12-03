@@ -1,11 +1,10 @@
 # STATE.md — CityPulse / Smakr (read first, keep <= 30 lines)
 
-Updated: 2026-11-28
+Updated: 2026-12-03
 
 ## Now
-- Security hardening pass complete: gated `/api/partner/{upload,propose}`, `/api/places/details`, `/api/reactions/reconcile`, dev `NODE_ENV` bypasses in `/api/admin/save-{mascot-svg,studio-icon}`, & enforced `profiles.role === "admin"` + `/ad-reel` + lab routes in `middleware.ts`.
-- Added strict HSTS/CSP + tight `remotePatterns` in `next.config.ts`, `*.vercel.app` -> `smakr.no` redirect, PostHog host allowlist, `mappers.ts` `vibe_signals` token/queue strip, redirect SSRF checks, & desktop popup HTML escaping.
-- Prior uncommitted staging intact: `KfcOsloAd` `v19` rendered (`24.56 MiB`, 60fps mobile H.264 synced to `frontend/public/videos/oslo-fried-chicken-reel.mp4`) + `Hot Temper`/`Down South Deli` staged in `frontend/curation/staged_candidates.json`.
+- Preset 5 `"Oslo Biscoff Guide"` (`biscoff-oslo`, `BiscoffOsloSlideCanvas.tsx` in `/ad-reel`) ready: Slide 1 frosted map + floating Biscoff jar/drip over `i` in `For the Biscoff Lovers`, and unified Slides 2–3 (dimmed Oslo map backdrop, 5 transparent spot logos, closer-to-dish alignment, Pally dish titles, & right-middle mascot CTA) synced 1:1 to Poster Editing Lab (`oslo-biscoff-slide2-v2` & `oslo-biscoff-slide3-v2`).
+- Security & verification checks current (`npm run verify` clean); awaiting live review at `/ad-reel` and earlier sign-off before seeding `Palate`, `Haralds Vaffel`, and `Crêperie de Mari`.
 
 ## Next (max 3)
 1. User to review & confirm KFC Storo storefront, VEKTER guard, spot logos/photos, and rendered 60fps motion preview (`kfc_ad_assets_and_motion_preview.md`).
@@ -22,8 +21,8 @@ Updated: 2026-11-28
 - TODO-VERIFY: confirm partner claim copy before launch.
 
 ## Recent (max 5, one line each)
-- 2026-11-28 — Fixed horizontal shelf left-edge clipping (`FeedMotionLanes.tsx`), switched Kitchens swimlane to venue covers (`HomeView.tsx`), hid redundant pop-up date row & allowed pull-down over carousels (`VenueBottomSheet.tsx`), trimmed boot hold to `1.30s`, & added `scripts/check-performance.mjs` + `npm run verify`
-- 2026-11-28 — Generated 512px WebP food icons (`grilled_chicken`, `korean_corndog`, `curry` + `indian`) via zero-shadow cutout pipeline and mapped Pele Pele, Korndokki, and Masala Politics in `FoodIcons.tsx`, `iconRegistry.ts`, & `taxonomy.ts`; tsc clean
-- 2026-11-28 — Boot screen Warm Oat + static Oslo map snapshot (`oslo-map-backdrop.webp`), solo `SMAKR` logo, sprite edge fade & +1s synchronized fade; fixed post-swipe `Details`/carousel tap deadtime, kept mobile Feed mounted, & hid restaurant/pop-up status pill on sheet scroll; tsc + security 70/70
-- 2026-11-28 — Fixed Seeding Lab third-party web-search image CSP/hotlink blocks via admin `/api/admin/proxy-web-image` + `toAdminPreviewImageUrl`, & added "Add with AI" (`/api/admin/suggest-dishes`) w/ live web search & deduplication; tsc + security 70/70
-- 2026-11-26 — Shipped `KfcOsloAd` `v19` (`31.25s`, `24.56 MiB` High@L4.2 bt709): centered short-neck Colonel bow tie, `STORO` sign, full right-exit/left-entry mascot w/ slower curtain unblur, endless 3-dish coverflow, bigger steady bubble, & `Discover more spots` CTA; `frontend` tsc clean
+- 2026-12-03 — Staged `Amora Society` (`Biscoff Belgian Waffle`) & `Smoothie Zone` (`Biscoff Crunch Açaí`) in `staged_candidates.json` with cached Supabase Storage photos; verified & ready for `/admin/seeding-lab`
+- 2026-12-03 — Cleaned up Slide 1 footer (borderless Warm Oat dots & text directly on cream pool) & thickened Comico `SMAKR` wordmark via `0.042em` stroke-fill across slides, Poster Lab, & `SmakrLogo.tsx`; `npm run verify` clean
+- 2026-12-03 — Permanently made Slide 2 footer dots-only, restored Slide 3's 2-line mascot CTA, & switched Dish Shadows toggle to `Off | Small 1.15× (New) | Big 1.5× (Old)` (`BiscoffOsloSlideCanvas.tsx`, `CarouselStoryDeck.tsx`); `npm run verify` clean
+- 2026-11-30 — Verified & updated Slides 2–3 Oslo spot menus/prices (`Palate` 99 kr, `Haralds Vaffel` 99 kr, `KornDoKKi` 99 kr, `Crêperie de Mari` gt. 67 / 135 kr, `Chaiwala` 55 kr), added frosted Oslo map backdrop + 1.5x food shadows & 445–485px dish cutouts (`VinterlandCravingsSlideCanvas.tsx`)
+- 2026-11-30 — Shipped Dec 1 Winter Edit (`WINTER_THEME_ENABLED`): crystalline `<WinterSnowCanvas />` on Boot & Map, Header/Nav settled snow caps, QA'd Cozy Nordic Rudolf mascot (`smakr-rudolf-pointing.svg`) + `Locals' Picks` knit beanies, & dimmed frosted MapLibre palette w/ warm pin glow; verify clean

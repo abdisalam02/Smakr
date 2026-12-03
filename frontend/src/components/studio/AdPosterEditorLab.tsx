@@ -23,6 +23,7 @@ import {
   Share2,
   SlidersHorizontal,
   Smartphone,
+  Trash2,
   Undo2,
   Unlock,
 } from "lucide-react";
@@ -33,6 +34,7 @@ import {
   cloneTemplateState,
   getPosterCanvasSize,
   type AdPosterTemplate,
+  type ImagePosterLayer,
   type PosterAspectId,
   type PosterFontId,
   type PosterLayer,
@@ -40,6 +42,33 @@ import {
 
 const STORAGE_PREFIX = "smakr_poster_editor_v16_";
 const SNAP_THRESHOLD = 9;
+
+const BISCOFF_BISCUIT_STICKERS = [
+  {
+    id: "whole",
+    label: "Full Biscuit",
+    src: "/ad-slides/biscoff/biscuit-whole.webp",
+    defaultWidth: 120,
+  },
+  {
+    id: "broken-pair",
+    label: "Broken Pair",
+    src: "/ad-slides/biscoff/biscuit-broken-pair.webp",
+    defaultWidth: 170,
+  },
+  {
+    id: "half-broken",
+    label: "Half Broken",
+    src: "/ad-slides/biscoff/biscuit-half-broken.webp",
+    defaultWidth: 130,
+  },
+  {
+    id: "small-piece",
+    label: "Small Piece",
+    src: "/ad-slides/biscoff/biscuit-small-piece.webp",
+    defaultWidth: 90,
+  },
+] as const;
 
 type SafeZoneMode = "off" | "tiktok" | "ig" | "all";
 
@@ -399,6 +428,42 @@ export function AdPosterEditorLab() {
     }
   };
 
+  const handleAddBiscuitSticker = (sticker: (typeof BISCOFF_BISCUIT_STICKERS)[number]) => {
+    pushHistory(doc);
+    const id = `biscuit-${sticker.id}-${Date.now()}`;
+    const newLayer: ImagePosterLayer = {
+      id,
+      label: sticker.label,
+      type: "image",
+      x: Math.round((canvasW - sticker.defaultWidth) / 2),
+      y: Math.round(canvasH * 0.45),
+      width: sticker.defaultWidth,
+      rotation: -14,
+      zIndex: 5,
+      opacity: 0.92,
+      visible: true,
+      src: sticker.src,
+      objectFit: "contain",
+      dropShadow: true,
+    };
+    setDoc((prev) => ({
+      ...prev,
+      layers: [...prev.layers, newLayer],
+    }));
+    setSelectedId(id);
+  };
+
+  const handleDeleteLayer = (layerId: string) => {
+    const target = doc.layers.find((l) => l.id === layerId);
+    if (!target || target.locked) return;
+    pushHistory(doc);
+    setDoc((prev) => ({
+      ...prev,
+      layers: prev.layers.filter((l) => l.id !== layerId),
+    }));
+    if (selectedId === layerId) setSelectedId(null);
+  };
+
   const handleCopyLayoutJson = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(doc, null, 2));
@@ -710,10 +775,50 @@ export function AdPosterEditorLab() {
                     >
                       {layer.locked ? <Lock className="w-3 h-3 text-[#e84a27]" /> : <Unlock className="w-3 h-3 opacity-50" />}
                     </button>
+                    {!layer.locked && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteLayer(layer.id);
+                        }}
+                        className="p-1 rounded hover:bg-red-500/20 text-zinc-500 hover:text-red-400 cursor-pointer"
+                        title="Delete layer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
             })}
+          </div>
+
+          <div className="mt-2 pt-2 border-t border-white/10">
+            <div className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 mb-1.5">
+              Add Biscuit
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {BISCOFF_BISCUIT_STICKERS.map((sticker) => (
+                <button
+                  key={sticker.id}
+                  type="button"
+                  onClick={() => handleAddBiscuitSticker(sticker)}
+                  className="flex flex-col items-center gap-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-[#e84a27]/60 px-2 py-1.5 cursor-pointer transition-colors"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={sticker.src}
+                    alt={sticker.label}
+                    className="h-8 w-auto object-contain drop-shadow"
+                    draggable={false}
+                  />
+                  <span className="text-[10px] font-semibold text-zinc-300 leading-tight">
+                    {sticker.label}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="mt-2 pt-2 border-t border-white/10 text-[10.5px] text-zinc-500 leading-snug">
@@ -1049,6 +1154,16 @@ export function AdPosterEditorLab() {
                   >
                     <MoveVertical className="w-3.5 h-3.5" />
                   </button>
+                  {!selectedLayer.locked && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteLayer(selectedLayer.id)}
+                      className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 cursor-pointer"
+                      title="Delete layer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1625,8 +1740,10 @@ function EditableLayerNode({
           style={{
             width: "100%",
             height: layer.height ? "100%" : "auto",
-            overflow: "hidden",
-            borderRadius: layer.borderRadius,
+            overflow: layer.softMist ? "visible" : "hidden",
+            borderRadius: layer.softMist ? 24 : layer.borderRadius,
+            backgroundColor: layer.softMist ? "rgba(250, 247, 242, 0.68)" : undefined,
+            boxShadow: layer.softMist ? "0 0 28px 18px rgba(250, 247, 242, 0.80)" : undefined,
             border:
               layer.borderWidth && layer.borderColor
                 ? `${layer.borderWidth}px solid ${layer.borderColor}`
@@ -1651,10 +1768,12 @@ function EditableLayerNode({
                   : undefined,
               transformOrigin: "center center",
               display: "block",
-              filter: layer.dropShadow
+              filter: layer.softMist
+                ? "drop-shadow(0 2px 10px rgba(250, 247, 242, 0.96))"
+                : layer.dropShadow
                 ? "drop-shadow(0 16px 26px rgba(24, 22, 21, 0.14))"
-                : layer.topFade || layer.bottomFade
-                ? "saturate(0.97) contrast(1.02)"
+                : layer.topFade || layer.bottomFade || layer.mapScale
+                ? "saturate(0.92) contrast(1.02) hue-rotate(-4deg)"
                 : undefined,
             }}
           />
@@ -1886,28 +2005,47 @@ function EditableLayerNode({
             pointerEvents: "none",
           }}
         >
-          <span
+          <div
             style={{
-              fontFamily: getFontFamilyCss("comico"),
-              fontSize: layer.fontSize,
-              color: layer.color,
-              letterSpacing: "0.05em",
-              lineHeight: 1,
+              display: "inline-flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              ...(layer.softMist
+                ? {
+                    backgroundColor: "rgba(250, 247, 242, 0.72)",
+                    boxShadow: "0 0 28px 18px rgba(250, 247, 242, 0.82)",
+                    borderRadius: 24,
+                    padding: "2px 10px",
+                  }
+                : {}),
             }}
           >
-            {layer.text}
-          </span>
-          {layer.showDivider && (
-            <div
+            <span
               style={{
-                width: layer.dividerWidth,
-                height: layer.dividerHeight,
-                borderRadius: 999,
-                background: layer.dividerColor,
-                marginTop: 12,
+                fontFamily: getFontFamilyCss("comico"),
+                fontSize: layer.fontSize,
+                color: layer.color,
+                letterSpacing: "0.06em",
+                lineHeight: 1,
+                WebkitTextStroke: "0.042em currentColor",
+                paintOrder: "stroke fill",
               }}
-            />
-          )}
+            >
+              {layer.text}
+            </span>
+            {layer.showDivider && (
+              <div
+                style={{
+                  width: layer.dividerWidth,
+                  height: layer.dividerHeight,
+                  borderRadius: 999,
+                  background: layer.dividerColor,
+                  marginTop: 12,
+                }}
+              />
+            )}
+          </div>
         </div>
       )}
 
@@ -1926,20 +2064,36 @@ function EditableLayerNode({
             pointerEvents: "none",
           }}
         >
-          <span>{layer.text}</span>
-          {layer.accentText && (
-            <span
-              style={{
-                fontFamily: getFontFamilyCss(layer.accentFont ?? "comico"),
-                fontSize: layer.accentFontSize ?? layer.fontSize,
-                color: layer.accentColor ?? "#E84A27",
-                marginLeft: 4,
-              }}
-            >
-              {layer.accentText}
-            </span>
-          )}
-          {layer.trailingText && <span>{layer.trailingText}</span>}
+          <span
+            style={
+              layer.softMist
+                ? {
+                    display: "inline-block",
+                    backgroundColor: "rgba(250, 247, 242, 0.68)",
+                    boxShadow: "0 0 26px 16px rgba(250, 247, 242, 0.82)",
+                    borderRadius: 16,
+                    padding: "1px 6px",
+                    textShadow:
+                      "0 2px 12px rgba(250, 247, 242, 0.96), 0 0 3px rgba(250, 247, 242, 0.95)",
+                  }
+                : undefined
+            }
+          >
+            <span>{layer.text}</span>
+            {layer.accentText && (
+              <span
+                style={{
+                  fontFamily: getFontFamilyCss(layer.accentFont ?? "comico"),
+                  fontSize: layer.accentFontSize ?? layer.fontSize,
+                  color: layer.accentColor ?? "#E84A27",
+                  marginLeft: 4,
+                }}
+              >
+                {layer.accentText}
+              </span>
+            )}
+            {layer.trailingText && <span>{layer.trailingText}</span>}
+          </span>
         </div>
       )}
 

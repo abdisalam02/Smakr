@@ -18,6 +18,7 @@ import { PopupBrandWordmark } from "@/components/food/PopupBrandWordmark";
 import { VenuePhotoStrip, useVenueHeroGallery } from "@/components/venue/VenuePhotoStrip";
 import { endInstantVenueSheet } from "@/lib/venueMorph";
 import { trackEvent } from "@/lib/analytics";
+import { isWinterThemeActive } from "@/lib/seasonalTheme";
 import type { Venue, VenueDetail, FoodPost } from "@/types";
 
 type VenueWithDishes = Venue & {
@@ -1088,6 +1089,7 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
   );
   const weeklyBubble =
     weeklyPick?.speech_bubble || "Grab this week's pick before it's gone!";
+  const winter = isWinterThemeActive();
 
   useEffect(() => {
     if (selectedVenue) {
@@ -2286,7 +2288,9 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
             <div className="relative pointer-events-none">
               {isWeeklyPickSpot && (
                 <div
-                  className={`pointer-events-none absolute left-2 -top-[64px] z-30 flex items-start transition-all ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`pointer-events-none absolute left-2 ${
+                    winter ? "-top-[74px]" : "-top-[64px]"
+                  } z-30 flex items-start transition-all ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     cardOpen
                       ? "opacity-100 translate-y-0 scale-100 duration-300 delay-75"
                       : "opacity-0 translate-y-4 scale-90 duration-200 delay-0"
@@ -2295,9 +2299,11 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
                   {/* Mascot perched compactly at the top-left corner so pin clears bubble above */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/mascot/smakr-pick-pointing.svg"
+                    src={winter ? "/mascot/smakr-rudolf-pointing.svg" : "/mascot/smakr-pick-pointing.svg"}
                     alt="Smakr Pick pointing at the venue"
-                    className="w-[80px] h-[96px] shrink-0 object-contain drop-shadow-[0_6px_12px_rgba(24,22,21,0.28)]"
+                    className={`w-[80px] ${
+                      winter ? "h-[106px]" : "h-[96px]"
+                    } shrink-0 object-contain object-bottom drop-shadow-[0_6px_12px_rgba(24,22,21,0.28)]`}
                   />
                   {/* Comic speech bubble beside the mascot's mouth */}
                   <div

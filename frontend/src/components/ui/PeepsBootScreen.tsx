@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import type { PeepColorMode, PeepsAtlas } from "@/lib/bustCrowdPeep";
+import { WinterSnowCanvas } from "@/components/ui/WinterSnowCanvas";
+import { isWinterThemeActive } from "@/lib/seasonalTheme";
 
 const SHEET_COLS = 15;
 const SHEET_ROWS = 7;
@@ -511,6 +513,7 @@ export function PeepsBootScreen({
   }, [atlasReady]);
 
   const modeLabel = COLOR_MODE_LABELS[colorMode] ?? COLOR_MODE_LABELS.colorized;
+  const winter = isWinterThemeActive();
 
   return (
     <div
@@ -530,10 +533,20 @@ export function PeepsBootScreen({
           alt=""
           decoding="sync"
           fetchPriority="high"
-          className="w-full h-full object-cover opacity-[0.26]"
+          className={`w-full h-full object-cover ${
+            winter
+              ? "opacity-[0.28] saturate-[0.75] brightness-[0.97] hue-rotate-[6deg]"
+              : "opacity-[0.26]"
+          }`}
         />
-        <div className="absolute inset-0 bg-[#FAF7F2]/55" />
+        <div className={`absolute inset-0 ${winter ? "bg-[#F4F6F9]/52" : "bg-[#FAF7F2]/55"}`} />
       </div>
+
+      {winter && (
+        <div aria-hidden="true" className="absolute inset-0 z-[5] pointer-events-none">
+          <WinterSnowCanvas variant="oat" paused={dismissing} />
+        </div>
+      )}
 
       <style>{`
         @keyframes smakr-toon-pop {
