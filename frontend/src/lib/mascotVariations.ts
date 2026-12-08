@@ -12,6 +12,7 @@ export interface SavedMascotVariation {
     | "cocoa-hoodie"
     | "cocoa-hoodie-hat"
     | "cocoa-hoodie-hat-orange"
+    | "cocoa-hoodie-hat-v2-orange"
     | "cocoa-hoodie-hat-oat"
     | "cocoa-hoodie-hat-grey"
     | "cocoa-hoodie-hat-pine"
@@ -142,6 +143,15 @@ export const SAVED_MASCOT_VARIATIONS: readonly SavedMascotVariation[] = [
     outfit: "Charcoal Sherpa Hat, 4A Curls, Smakr Orange Hoodie & Cream Mug",
     svgUrl: "/mascot/smakr-cocoa-hoodie-hat-orange.svg",
     filename: "smakr-cocoa-hoodie-hat-orange.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-v2-orange",
+    label: "Sherpa Hat V2 · Fluted Marshmallow Cocoa & Orange Hoodie",
+    shortLabel: "Hat V2 · Marshmallow",
+    pose: "Warm Drinks",
+    outfit: "NB3 Bouclé Sherpa Hat, 4A Curls, Fluted Marshmallow Mug & Smakr Orange Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-v2-orange.svg",
+    filename: "smakr-cocoa-hoodie-hat-v2-orange.svg",
   },
   {
     id: "cocoa-hoodie-hat-oat",
