@@ -1,11 +1,11 @@
 # STATE.md — CityPulse / Smakr (read first, keep <= 30 lines)
 
-Updated: 2026-12-07
+Updated: 2026-12-08
 
 ## Now
 - Added `smakr-cocoa-hoodie-hat.svg` + 10 hoodie colorway options (`smakr-cocoa-hoodie-hat-*.svg`, including Smakr Orange `#E84A27`) preserving `smakr-cocoa-hoodie.svg`, all registered in `mascotVariations.ts` and selectable in the expanded `AdPosterEditorLab.tsx` Mascot Style picker.
 - Aligned Slides 2–5 onto unified rails (`y: 36` SMAKR, `cy: 216` logos, `y: 324` addresses, `y: 1108` dish titles), synced `smakr-cocoa-hoodie-hat-orange.svg` onto Slide 1 (`x:228 y:336 w:625`) & Slide 5, & boosted Slide 1 cups (`opacity: 1` + `vibrant: true`) in `adPosterTemplates.ts` (`smakr_poster_editor_v26_`).
-- Preset 5 `"Oslo Biscoff Guide"` (`biscoff-oslo`) & security/perf verification checks current (`npm run verify` clean); awaiting live review at `/ad-reel`.
+- Staged `Papegøye`, `KUMI Oslobukta`, & `Happis` (with cached Google/drink photos, `Cocoa Café` already live) in `staged_candidates.json`, and wired `venueLogos.ts`/`VenueBrandLogo.tsx` into `VenueBottomSheet` & `VenueDetailPane`.
 
 ## Next (max 3)
 1. User to review & confirm KFC Storo storefront, VEKTER guard, spot logos/photos, and rendered 60fps motion preview (`kfc_ad_assets_and_motion_preview.md`).

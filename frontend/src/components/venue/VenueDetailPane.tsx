@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { PopupBrandWordmark } from "@/components/food/PopupBrandWordmark";
+import { VenueBrandLogo } from "@/components/venue/VenueBrandLogo";
+import { getVenueLogo } from "@/lib/venueLogos";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
@@ -376,6 +378,10 @@ export function VenueDetailPane({ venue, onBack }: VenueDetailPaneProps) {
           {isPopup ? (
             <h1 className="leading-tight">
               <PopupBrandWordmark venueName={venue.name} size="lg" tone="light" />
+            </h1>
+          ) : getVenueLogo(venue.name) ? (
+            <h1 className="leading-tight">
+              <VenueBrandLogo venueName={venue.name} variant="detail" />
             </h1>
           ) : (
             <h1 className="font-display font-bold text-2xl xl:text-3xl text-[var(--foreground)] leading-tight">

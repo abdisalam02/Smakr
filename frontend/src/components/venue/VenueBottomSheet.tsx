@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { useCityPulseStore } from "@/store/useCityPulseStore";
 import { PopupBrandWordmark } from "@/components/food/PopupBrandWordmark";
+import { VenueBrandLogo } from "@/components/venue/VenueBrandLogo";
+import { getVenueLogo } from "@/lib/venueLogos";
 import { isInstantVenueSheet, getVenueMorphImage } from "@/lib/venueMorph";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
 import { useVenueDetail } from "@/hooks/useVenueDetail";
@@ -705,6 +707,10 @@ export function VenueBottomSheet() {
                             tone="dark"
                             className="drop-shadow-[0_1px_4px_rgba(0,0,0,0.28)]"
                           />
+                        ) : getVenueLogo(selectedVenue.name) ? (
+                          <h3 className="max-w-full">
+                            <VenueBrandLogo venueName={selectedVenue.name} variant="sheet" />
+                          </h3>
                         ) : (
                           <h3
                             className={`font-display font-bold text-[#FAF7F2] tracking-tight leading-[1.15] line-clamp-2 max-w-full drop-shadow-[0_1px_4px_rgba(0,0,0,0.22)] ${

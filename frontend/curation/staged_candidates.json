@@ -1,5 +1,232 @@
 [
   {
+    "id": "papegoye",
+    "name": "Papegøye",
+    "address": "Urtegata 48, 0187 Oslo, Norway",
+    "neighborhood": "gronland",
+    "latitude": 59.9137032,
+    "longitude": 10.7661672,
+    "food_category": "coffee",
+    "icon": "coffee",
+    "spot_type": "cafe",
+    "google_place_id": "ChIJk7dtFzRvQUYRuiBdIV2SPQI",
+    "google_reviews_count": 628,
+    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/205400965a23f00bceba42758510.webp",
+    "place_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/205400965a23f00bceba42758510.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8e54afafe948c36eb7f06cd21bfd.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/9f46a8954a7cbf5c39035733e401.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/afa0c6f2f13f73a84e80f613a9ad.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/c9833daf6359514d3bafc5a9472d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/75e8e429db92bf38e1eb601e4f09.webp"
+    ],
+    "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/papegoye-krydderlatte.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/205400965a23f00bceba42758510.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8e54afafe948c36eb7f06cd21bfd.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/9f46a8954a7cbf5c39035733e401.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/afa0c6f2f13f73a84e80f613a9ad.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/c9833daf6359514d3bafc5a9472d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/75e8e429db92bf38e1eb601e4f09.webp"
+    ],
+    "price_level": "$$",
+    "google_rating": 4.8,
+    "signature_dish": "Krydderlatte (Oat Milk)",
+    "why_curated": "Independent neighborhood café and evening wine bar on Urtegata in Grønland, featured in Oslo Seasonal Drinks for its spiced oat milk Krydderlatte topped with cream and warming winter spices.",
+    "verification_status": "pending",
+    "website_uri": "https://www.prettybird.no/",
+    "opening_hours_text": "Monday: 7:00 AM – 7:00 PM · Tuesday: 7:00 AM – 7:00 PM · Wednesday: 7:00 AM – 11:00 PM · Thursday: 7:00 AM – 11:00 PM · Friday: 7:00 AM – 11:00 PM · Saturday: 8:00 AM – 11:00 PM · Sunday: 8:00 AM – 7:00 PM",
+    "opening_hours": {
+      "mon": "07:00-19:00",
+      "tue": "07:00-19:00",
+      "wed": "07:00-23:00",
+      "thu": "07:00-23:00",
+      "fri": "07:00-23:00",
+      "sat": "08:00-23:00",
+      "sun": "08:00-19:00"
+    },
+    "notes": "Oslo Seasonal Drinks Ad (Slide 2) | Verify live menu price in Seeding Lab before seeding.",
+    "dish_highlights": [
+      {
+        "id": "papegoye-dish-1",
+        "dish_name": "Krydderlatte (Oat Milk)",
+        "category": "coffee",
+        "price_nok": null,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/papegoye-krydderlatte.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Steaming oat milk spiced latte dusted with warming winter aromatics and soft cream from Papegøye 1983 in Grønland.",
+        "taste_tags": [
+          "spiced",
+          "latte",
+          "oat-milk",
+          "winter"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kumi-oslobukta",
+    "name": "KUMI Oslobukta",
+    "address": "Operagata 71B, 0194 Oslo, Norway",
+    "neighborhood": "bjorvika",
+    "latitude": 59.9062582,
+    "longitude": 10.7579659,
+    "food_category": "coffee",
+    "icon": "coffee",
+    "spot_type": "cafe",
+    "google_place_id": "ChIJSct4xJ5vQUYRz0_44nEPCsg",
+    "google_reviews_count": 1219,
+    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8a7fa6263728532d909fb6630095.webp",
+    "place_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8a7fa6263728532d909fb6630095.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6e69a35ada5735f84006c45ceb91.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/01ded5f0a403bbc9d02dad0f1050.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/a96899c523940cedb3e82ac8bc9f.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3d186fc05046fc72ac1d425523c9.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/7ef784ea4c512326c7861901927a.webp"
+    ],
+    "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/kumi-organic-varm-sjokolade.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/kumi-festive-latte.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/8a7fa6263728532d909fb6630095.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/6e69a35ada5735f84006c45ceb91.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/01ded5f0a403bbc9d02dad0f1050.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/a96899c523940cedb3e82ac8bc9f.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/3d186fc05046fc72ac1d425523c9.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/7ef784ea4c512326c7861901927a.webp"
+    ],
+    "price_level": "$$",
+    "google_rating": 4.3,
+    "signature_dish": "Organic Varm Sjokolade",
+    "why_curated": "Organic daylight café in Oslobukta, Bjørvika featured in Oslo Seasonal Drinks for its dark ceramic Organic Varm Sjokolade crowned with thick whipped cream and its Festive Latte.",
+    "verification_status": "pending",
+    "website_uri": "https://www.kumi.no/",
+    "opening_hours_text": "Monday: 11:00 AM – 5:00 PM · Tuesday: 11:00 AM – 5:00 PM · Wednesday: 11:00 AM – 5:00 PM · Thursday: 11:00 AM – 5:00 PM · Friday: 11:00 AM – 5:00 PM · Saturday: 10:00 AM – 5:00 PM · Sunday: 10:00 AM – 5:00 PM",
+    "opening_hours": {
+      "mon": "11:00-17:00",
+      "tue": "11:00-17:00",
+      "wed": "11:00-17:00",
+      "thu": "11:00-17:00",
+      "fri": "11:00-17:00",
+      "sat": "10:00-17:00",
+      "sun": "10:00-17:00"
+    },
+    "notes": "Oslo Seasonal Drinks Ad (Slide 3) | Verify live menu prices for Organic Varm Sjokolade & Festive Latte in Seeding Lab before seeding.",
+    "dish_highlights": [
+      {
+        "id": "kumi-oslobukta-dish-1",
+        "dish_name": "Organic Varm Sjokolade",
+        "category": "coffee",
+        "price_nok": null,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/kumi-organic-varm-sjokolade.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Rich organic hot chocolate served in a dark stoneware mug with a generous cap of lightly whipped cream at KUMI Oslobukta.",
+        "taste_tags": [
+          "hot-chocolate",
+          "organic",
+          "cocoa",
+          "winter"
+        ]
+      },
+      {
+        "id": "kumi-oslobukta-dish-2",
+        "dish_name": "Festive Latte",
+        "category": "coffee",
+        "price_nok": null,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/kumi-festive-latte.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Tall glass winter latte finished with spiced cookie crumble over whipped cream and a festive candy cane stirrer.",
+        "taste_tags": [
+          "latte",
+          "festive",
+          "spiced",
+          "winter"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "happis",
+    "name": "Happis",
+    "address": "Rostockgata 77, 0194 Oslo, Norway",
+    "neighborhood": "bjorvika",
+    "latitude": 59.9055618,
+    "longitude": 10.7581487,
+    "food_category": "coffee",
+    "icon": "coffee",
+    "spot_type": "cafe",
+    "google_place_id": "ChIJj4bpMoNvQUYRuiPeVljYglk",
+    "google_reviews_count": 122,
+    "cover_image_url": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/d7f0bd836a0e6cbec77fc3fa0361.webp",
+    "place_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/d7f0bd836a0e6cbec77fc3fa0361.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/36bbe2f82c56a0a70da1276cfd03.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/192b0e18859cb7bb56f690a102db.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/60a98aa7b9a27202aa4936f645c9.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/efd560fa5d5346d46e5ab303561d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/619e7926ffc3542933aef4457109.webp"
+    ],
+    "candidate_photos": [
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/happis-valrhona-varm-sjokolade.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/happis-moccachino.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/d7f0bd836a0e6cbec77fc3fa0361.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/36bbe2f82c56a0a70da1276cfd03.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/192b0e18859cb7bb56f690a102db.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/60a98aa7b9a27202aa4936f645c9.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/efd560fa5d5346d46e5ab303561d.webp",
+      "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/619e7926ffc3542933aef4457109.webp"
+    ],
+    "price_level": "$$",
+    "google_rating": 5,
+    "signature_dish": "Valrhona Varm Sjokolade",
+    "why_curated": "5.0-rated neighborhood café on Rostockgata in Bjørvika featured in Oslo Seasonal Drinks for its Valrhona Varm Sjokolade topped with chocolate shavings and Moccachino.",
+    "verification_status": "pending",
+    "website_uri": "https://www.happis.no/",
+    "opening_hours_text": "Monday: Closed · Tuesday: 1:00 PM – 6:00 PM · Wednesday: 1:00 PM – 6:00 PM · Thursday: 1:00 PM – 6:00 PM · Friday: 12:00 PM – 9:00 PM · Saturday: 12:00 PM – 9:00 PM · Sunday: 12:00 PM – 6:00 PM",
+    "opening_hours": {
+      "mon": "Closed",
+      "tue": "13:00-18:00",
+      "wed": "13:00-18:00",
+      "thu": "13:00-18:00",
+      "fri": "12:00-21:00",
+      "sat": "12:00-21:00",
+      "sun": "12:00-18:00"
+    },
+    "notes": "Oslo Seasonal Drinks Ad (Slide 5) | Verify live menu prices for Valrhona Varm Sjokolade & Moccachino in Seeding Lab before seeding.",
+    "dish_highlights": [
+      {
+        "id": "happis-dish-1",
+        "dish_name": "Valrhona Varm Sjokolade",
+        "category": "coffee",
+        "price_nok": null,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/happis-valrhona-varm-sjokolade.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Velvety single-estate Valrhona hot chocolate with dark chocolate curls dusted over fluffy whipped cream.",
+        "taste_tags": [
+          "valrhona",
+          "hot-chocolate",
+          "cocoa",
+          "winter"
+        ]
+      },
+      {
+        "id": "happis-dish-2",
+        "dish_name": "Moccachino",
+        "category": "coffee",
+        "price_nok": null,
+        "dish_image": "https://kkqesjlkmofsalmykixs.supabase.co/storage/v1/object/public/dish-photos/google-cache/happis-moccachino.webp",
+        "is_verified_food_photo": true,
+        "review_text": "Silky espresso-meets-Valrhona-cocoa glass topped with microfoam and grated dark chocolate.",
+        "taste_tags": [
+          "moccachino",
+          "mocha",
+          "espresso",
+          "cocoa"
+        ]
+      }
+    ]
+  },
+  {
     "id": "felloni-piersante",
     "name": "Felloni & Piersante",
     "address": "Gøteborggata 1, 0566 Oslo",
