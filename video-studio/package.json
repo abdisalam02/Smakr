@@ -1,0 +1,25 @@
+{
+  "name": "smakr-video-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated Remotion 60fps vertical video studio for Smakr Oslo motion reels",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render:kfc": "remotion render src/index.ts KfcOsloAd out/smakr-kfc-oslo-ad.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p",
+    "still": "remotion still src/index.ts KfcOsloAd"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.290",
+    "@remotion/motion-blur": "^4.0.290",
+    "@remotion/paths": "^4.0.290",
+    "@remotion/renderer": "4.0.290",
+    "@remotion/transitions": "^4.0.290",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.7.3"
+  }
+}

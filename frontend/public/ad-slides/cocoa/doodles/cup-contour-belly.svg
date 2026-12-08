@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 176" width="216" height="176" fill="none">
+  <defs>
+    <filter id="bellyGrain" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.6" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+  <g filter="url(#bellyGrain)" fill="none" stroke-linecap="round">
+    <path d="M 14 140 Q 120 108 182 12" stroke="#7A1E24" stroke-width="7" opacity="0.88" />
+    <path d="M 34 152 Q 134 120 194 30" stroke="#F39B84" stroke-width="6.5" opacity="0.92" />
+    <path d="M 62 162 Q 146 132 202 56" stroke="#F2C96B" stroke-width="5.5" opacity="0.88" />
+  </g>
+</svg>

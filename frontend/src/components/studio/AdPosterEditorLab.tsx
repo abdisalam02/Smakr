@@ -13,6 +13,8 @@ import {
   Download,
   Eye,
   EyeOff,
+  FlipHorizontal,
+  FlipVertical,
   Layers,
   Loader2,
   Lock,
@@ -28,8 +30,10 @@ import {
   Unlock,
 } from "lucide-react";
 import { comico, pally } from "@/lib/fonts";
+import { SAVED_MASCOT_VARIATIONS } from "@/lib/mascotVariations";
 import {
   AD_POSTER_TEMPLATES,
+  POSTER_EDITOR_STORAGE_PREFIX,
   SMAKR_POSTER_SWATCHES,
   cloneTemplateState,
   getPosterCanvasSize,
@@ -40,35 +44,298 @@ import {
   type PosterLayer,
 } from "@/lib/adPosterTemplates";
 
-const STORAGE_PREFIX = "smakr_poster_editor_v16_";
+const STORAGE_PREFIX = POSTER_EDITOR_STORAGE_PREFIX;
 const SNAP_THRESHOLD = 9;
 
-const BISCOFF_BISCUIT_STICKERS = [
+interface PosterStickerOption {
+  id: string;
+  label: string;
+  src: string;
+  defaultWidth: number;
+  dropShadow: boolean;
+  defaultOpacity?: number;
+  defaultZ?: number;
+  vibrant?: boolean;
+}
+
+const BISCOFF_BISCUIT_STICKERS: PosterStickerOption[] = [
   {
     id: "whole",
     label: "Full Biscuit",
     src: "/ad-slides/biscoff/biscuit-whole.webp",
     defaultWidth: 120,
+    dropShadow: true,
+    defaultOpacity: 0.92,
+    defaultZ: 5,
   },
   {
     id: "broken-pair",
     label: "Broken Pair",
     src: "/ad-slides/biscoff/biscuit-broken-pair.webp",
     defaultWidth: 170,
+    dropShadow: true,
+    defaultOpacity: 0.92,
+    defaultZ: 5,
   },
   {
     id: "half-broken",
     label: "Half Broken",
     src: "/ad-slides/biscoff/biscuit-half-broken.webp",
     defaultWidth: 130,
+    dropShadow: true,
+    defaultOpacity: 0.92,
+    defaultZ: 5,
   },
   {
     id: "small-piece",
     label: "Small Piece",
     src: "/ad-slides/biscoff/biscuit-small-piece.webp",
     defaultWidth: 90,
+    dropShadow: true,
+    defaultOpacity: 0.92,
+    defaultZ: 5,
   },
-] as const;
+];
+
+const COCOA_ZINE_STICKERS: PosterStickerOption[] = [
+  {
+    id: "star-gold",
+    label: "Gold Star",
+    src: "/ad-slides/cocoa/doodles/star-gold.webp",
+    defaultWidth: 48,
+    dropShadow: false,
+    defaultOpacity: 0.94,
+    defaultZ: 15,
+  },
+  {
+    id: "star-coral",
+    label: "Coral Star",
+    src: "/ad-slides/cocoa/doodles/star-coral.webp",
+    defaultWidth: 48,
+    dropShadow: false,
+    defaultOpacity: 0.94,
+    defaultZ: 15,
+  },
+  {
+    id: "star-blue",
+    label: "Blue Star",
+    src: "/ad-slides/cocoa/doodles/star-blue.webp",
+    defaultWidth: 46,
+    dropShadow: false,
+    defaultOpacity: 0.94,
+    defaultZ: 15,
+  },
+  {
+    id: "star-outline",
+    label: "Outline Star",
+    src: "/ad-slides/cocoa/doodles/star-outline-paprika.webp",
+    defaultWidth: 42,
+    dropShadow: false,
+    defaultOpacity: 0.94,
+    defaultZ: 15,
+  },
+  {
+    id: "scribble-dashes",
+    label: "Scribble Dashes",
+    src: "/ad-slides/cocoa/doodles/scribble-dashes.webp",
+    defaultWidth: 52,
+    dropShadow: false,
+    defaultOpacity: 0.94,
+    defaultZ: 15,
+  },
+  {
+    id: "sparkle-diamond",
+    label: "Sparkle Star",
+    src: "/ad-slides/cocoa/doodles/sparkle-diamond.webp",
+    defaultWidth: 48,
+    dropShadow: false,
+    defaultOpacity: 0.94,
+    defaultZ: 15,
+  },
+  {
+    id: "contour-rim",
+    label: "Rim Contour",
+    src: "/ad-slides/cocoa/doodles/cup-contour-rim.svg",
+    defaultWidth: 88,
+    dropShadow: false,
+    defaultOpacity: 1,
+    defaultZ: 12,
+  },
+  {
+    id: "contour-belly",
+    label: "Belly Contour",
+    src: "/ad-slides/cocoa/doodles/cup-contour-belly.svg",
+    defaultWidth: 216,
+    dropShadow: false,
+    defaultOpacity: 1,
+    defaultZ: 12,
+  },
+  {
+    id: "contour-handle",
+    label: "Handle Contour",
+    src: "/ad-slides/cocoa/doodles/cup-contour-handle.svg",
+    defaultWidth: 68,
+    dropShadow: false,
+    defaultOpacity: 1,
+    defaultZ: 12,
+  },
+  {
+    id: "cinnamon-clean",
+    label: "Cinnamon",
+    src: "/ad-slides/cocoa/ingredients/cinnamon-sticks-clean.webp",
+    defaultWidth: 185,
+    dropShadow: true,
+    defaultOpacity: 0.98,
+    defaultZ: 14,
+  },
+  {
+    id: "anise-clean",
+    label: "Star Anise",
+    src: "/ad-slides/cocoa/ingredients/star-anise-clean.webp",
+    defaultWidth: 160,
+    dropShadow: true,
+    defaultOpacity: 0.98,
+    defaultZ: 14,
+  },
+  {
+    id: "cardamom-clean",
+    label: "Cardamom",
+    src: "/ad-slides/cocoa/ingredients/cardamom-pods-clean.webp",
+    defaultWidth: 165,
+    dropShadow: true,
+    defaultOpacity: 0.98,
+    defaultZ: 14,
+  },
+  {
+    id: "cloves-clean",
+    label: "Cloves",
+    src: "/ad-slides/cocoa/ingredients/cloves-clean.webp",
+    defaultWidth: 150,
+    dropShadow: true,
+    defaultOpacity: 0.98,
+    defaultZ: 14,
+  },
+  {
+    id: "orange-clean",
+    label: "Orange Zest",
+    src: "/ad-slides/cocoa/ingredients/orange-zest-clean.webp",
+    defaultWidth: 165,
+    dropShadow: true,
+    defaultOpacity: 0.98,
+    defaultZ: 14,
+  },
+  {
+    id: "spicedust-clean",
+    label: "Spice Dust",
+    src: "/ad-slides/cocoa/ingredients/spice-dust-clean.webp",
+    defaultWidth: 175,
+    dropShadow: true,
+    defaultOpacity: 0.98,
+    defaultZ: 14,
+  },
+];
+
+const COCOA_SLIDE3_STICKERS: PosterStickerOption[] = [
+  { id: "s3-snowflake", label: "Snowflake", src: "/ad-slides/cocoa/doodles/s3-snowflake.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s3-champagne-star", label: "Champagne Star", src: "/ad-slides/cocoa/doodles/s3-star-champagne.webp", defaultWidth: 50, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s3-pine-sprig", label: "Pine Sprig", src: "/ad-slides/cocoa/doodles/s3-pine-sprig.webp", defaultWidth: 58, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s3-frost-star", label: "Frost Star", src: "/ad-slides/cocoa/doodles/s3-frost-star.webp", defaultWidth: 50, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s3-outline-frost", label: "Frost Outline", src: "/ad-slides/cocoa/doodles/s3-star-outline-frost.webp", defaultWidth: 46, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s3-dashes", label: "Winter Dashes", src: "/ad-slides/cocoa/doodles/s3-dashes-winter.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s3-c-left", label: "Mug Left Line", src: "/ad-slides/cocoa/doodles/s3-classic-left.svg", defaultWidth: 42, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s3-c-saucer", label: "Saucer Line", src: "/ad-slides/cocoa/doodles/s3-classic-saucer.svg", defaultWidth: 170, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s3-c-handle", label: "Handle Line", src: "/ad-slides/cocoa/doodles/s3-classic-handle.svg", defaultWidth: 57, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s3-f-left", label: "Glass Left", src: "/ad-slides/cocoa/doodles/s3-festive-left.svg", defaultWidth: 54, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s3-f-right", label: "Glass Right", src: "/ad-slides/cocoa/doodles/s3-festive-right.svg", defaultWidth: 50, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s3-f-foot", label: "Glass Foot", src: "/ad-slides/cocoa/doodles/s3-festive-foot.svg", defaultWidth: 156, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s3-gingerbread", label: "Gingerbread", src: "/ad-slides/cocoa/ingredients/gingerbread-clean.webp", defaultWidth: 175, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s3-candycane", label: "Candy Cane", src: "/ad-slides/cocoa/ingredients/candy-cane-clean.webp", defaultWidth: 155, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s3-cinnamon", label: "Cinnamon", src: "/ad-slides/cocoa/ingredients/cinnamon-sticks-clean.webp", defaultWidth: 170, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s3-choc", label: "Dark Choc", src: "/ad-slides/cocoa/ingredients/dark-choc-chunk-clean.webp", defaultWidth: 148, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s3-anise", label: "Star Anise", src: "/ad-slides/cocoa/ingredients/star-anise-clean.webp", defaultWidth: 128, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+];
+
+const COCOA_SLIDE4_STICKERS: PosterStickerOption[] = [
+  { id: "s4-heart", label: "Terracotta Heart", src: "/ad-slides/cocoa/doodles/s4-heart-terracotta.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s4-steam", label: "Steam Swirl", src: "/ad-slides/cocoa/doodles/s4-steam-swirl.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s4-caramel", label: "Caramel Star", src: "/ad-slides/cocoa/doodles/s4-star-caramel.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s4-outline", label: "Cocoa Outline", src: "/ad-slides/cocoa/doodles/s4-star-outline-cocoa.webp", defaultWidth: 44, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s4-dashes", label: "Homey Dashes", src: "/ad-slides/cocoa/doodles/s4-dashes-homey.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s4-sparkle", label: "Cream Sparkle", src: "/ad-slides/cocoa/doodles/s4-sparkle-cream.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s4-dark-rim", label: "Dark Mug Rim", src: "/ad-slides/cocoa/doodles/s4-dark-rim.svg", defaultWidth: 62, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s4-dark-handle", label: "Dark Handle", src: "/ad-slides/cocoa/doodles/s4-dark-handle.svg", defaultWidth: 78, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s4-blue-belly", label: "Blue Belly", src: "/ad-slides/cocoa/doodles/s4-blue-belly.svg", defaultWidth: 170, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s4-blue-handle", label: "Blue Handle", src: "/ad-slides/cocoa/doodles/s4-blue-handle.svg", defaultWidth: 64, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s4-chili", label: "Chili Pepper", src: "/ad-slides/cocoa/ingredients/chili-pepper-clean.webp", defaultWidth: 165, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s4-marsh-a", label: "Marshmallows A", src: "/ad-slides/cocoa/ingredients/marshmallows-a-clean.webp", defaultWidth: 160, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s4-marsh-b", label: "Marshmallows B", src: "/ad-slides/cocoa/ingredients/marshmallows-b-clean.webp", defaultWidth: 138, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s4-cookie", label: "Cookie Crumble", src: "/ad-slides/cocoa/ingredients/cookie-crumble-clean.webp", defaultWidth: 160, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s4-choc", label: "Dark Choc", src: "/ad-slides/cocoa/ingredients/dark-choc-chunk-clean.webp", defaultWidth: 150, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+];
+
+const COCOA_SLIDE5_STICKERS: PosterStickerOption[] = [
+  { id: "s5-snow", label: "Ice Snowflake", src: "/ad-slides/cocoa/doodles/s5-snowflake-ice.webp", defaultWidth: 50, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s5-amber", label: "Amber Star", src: "/ad-slides/cocoa/doodles/s5-star-amber.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s5-sienna", label: "Sienna Outline", src: "/ad-slides/cocoa/doodles/s5-star-outline-sienna.webp", defaultWidth: 44, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s5-steam", label: "Spice Swirl", src: "/ad-slides/cocoa/doodles/s5-steam-spice.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s5-dashes", label: "Happis Dashes", src: "/ad-slides/cocoa/doodles/s5-dashes-happis.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s5-sparkle", label: "Snowy Sparkle", src: "/ad-slides/cocoa/doodles/s5-sparkle-snowy.webp", defaultWidth: 46, dropShadow: false, defaultOpacity: 0.94, defaultZ: 15 },
+  { id: "s5-c-handle", label: "Mug Handle", src: "/ad-slides/cocoa/doodles/s5-cream-handle.svg", defaultWidth: 72, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s5-c-saucer", label: "Saucer Line", src: "/ad-slides/cocoa/doodles/s5-cream-saucer.svg", defaultWidth: 192, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s5-v-rim", label: "Glass Rim", src: "/ad-slides/cocoa/doodles/s5-valrhona-rim.svg", defaultWidth: 58, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s5-v-base", label: "Glass Base", src: "/ad-slides/cocoa/doodles/s5-valrhona-base.svg", defaultWidth: 160, dropShadow: false, defaultOpacity: 1, defaultZ: 12 },
+  { id: "s5-chunk", label: "Valrhona Chunk", src: "/ad-slides/cocoa/ingredients/dark-choc-chunk-clean.webp", defaultWidth: 158, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s5-curls", label: "Choc Curls", src: "/ad-slides/cocoa/ingredients/choc-curls-clean.webp", defaultWidth: 168, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s5-beans", label: "Cacao Beans", src: "/ad-slides/cocoa/ingredients/cacao-beans-clean.webp", defaultWidth: 168, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+  { id: "s5-squares", label: "Choc Squares", src: "/ad-slides/cocoa/ingredients/choc-squares-clean.webp", defaultWidth: 154, dropShadow: true, defaultOpacity: 0.96, defaultZ: 14 },
+];
+
+const COCOA_SLIDE1_STICKERS: PosterStickerOption[] = [
+  // Snow, Pine/Rosemary, Hearts & Swirls
+  { id: "c1-snow", label: "Snowflake", src: "/ad-slides/cocoa/doodles/s3-snowflake.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-ice-snow", label: "Ice Snowflake", src: "/ad-slides/cocoa/doodles/s5-snowflake-ice.webp", defaultWidth: 50, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-pine", label: "Pine / Rosemary", src: "/ad-slides/cocoa/doodles/s3-pine-sprig.webp", defaultWidth: 62, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-heart", label: "Terracotta Heart", src: "/ad-slides/cocoa/doodles/s4-heart-terracotta.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-steam", label: "Steam Swirl", src: "/ad-slides/cocoa/doodles/s4-steam-swirl.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-spice-swirl", label: "Spice Swirl", src: "/ad-slides/cocoa/doodles/s5-steam-spice.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  // Stars & Sparkles
+  { id: "c1-star-gold", label: "Gold Star", src: "/ad-slides/cocoa/doodles/star-gold.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-star-coral", label: "Coral Star", src: "/ad-slides/cocoa/doodles/star-coral.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-star-blue", label: "Blue Star", src: "/ad-slides/cocoa/doodles/star-blue.webp", defaultWidth: 46, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-star-paprika", label: "Paprika Star", src: "/ad-slides/cocoa/doodles/star-outline-paprika.webp", defaultWidth: 44, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-sparkle-diamond", label: "Diamond Sparkle", src: "/ad-slides/cocoa/doodles/sparkle-diamond.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-star-champagne", label: "Champagne Star", src: "/ad-slides/cocoa/doodles/s3-star-champagne.webp", defaultWidth: 50, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-star-frost", label: "Frost Star", src: "/ad-slides/cocoa/doodles/s3-frost-star.webp", defaultWidth: 50, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-outline-frost", label: "Frost Outline", src: "/ad-slides/cocoa/doodles/s3-star-outline-frost.webp", defaultWidth: 46, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-star-caramel", label: "Caramel Star", src: "/ad-slides/cocoa/doodles/s4-star-caramel.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-outline-cocoa", label: "Cocoa Outline", src: "/ad-slides/cocoa/doodles/s4-star-outline-cocoa.webp", defaultWidth: 44, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-sparkle-cream", label: "Cream Sparkle", src: "/ad-slides/cocoa/doodles/s4-sparkle-cream.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-star-amber", label: "Amber Star", src: "/ad-slides/cocoa/doodles/s5-star-amber.webp", defaultWidth: 48, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-outline-sienna", label: "Sienna Star", src: "/ad-slides/cocoa/doodles/s5-star-outline-sienna.webp", defaultWidth: 44, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-sparkle-snowy", label: "Snowy Sparkle", src: "/ad-slides/cocoa/doodles/s5-sparkle-snowy.webp", defaultWidth: 46, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  // Lines & Dashes
+  { id: "c1-lines-scribble", label: "Scribble Lines", src: "/ad-slides/cocoa/doodles/scribble-dashes.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-lines-winter", label: "Winter Lines", src: "/ad-slides/cocoa/doodles/s3-dashes-winter.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-lines-homey", label: "Homey Lines", src: "/ad-slides/cocoa/doodles/s4-dashes-homey.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  { id: "c1-lines-happis", label: "Happis Lines", src: "/ad-slides/cocoa/doodles/s5-dashes-happis.webp", defaultWidth: 52, dropShadow: false, defaultOpacity: 0.94, defaultZ: 60 },
+  // All 8 Cup Cutouts
+  { id: "c1-papagoye", label: "Papegøye Krydder", src: "/ad-slides/cocoa/papagoye-krydret.webp", defaultWidth: 215, dropShadow: true, defaultOpacity: 1, defaultZ: 50, vibrant: true },
+  { id: "c1-kumi-classic", label: "KUMI Classic", src: "/ad-slides/cocoa/kumi-classic.webp", defaultWidth: 215, dropShadow: true, defaultOpacity: 1, defaultZ: 50, vibrant: true },
+  { id: "c1-cocoa-blue", label: "Cocoa Blue", src: "/ad-slides/cocoa/cocoa-loaded-blue.webp?v=2", defaultWidth: 215, dropShadow: true, defaultOpacity: 1, defaultZ: 50, vibrant: true },
+  { id: "c1-happis-cream", label: "Happis Cream", src: "/ad-slides/cocoa/happis-cream.webp?v=2", defaultWidth: 215, dropShadow: true, defaultOpacity: 1, defaultZ: 50, vibrant: true },
+  { id: "c1-kumi-festive", label: "KUMI Festive", src: "/ad-slides/cocoa/kumi-festive.webp", defaultWidth: 215, dropShadow: true, defaultOpacity: 1, defaultZ: 50, vibrant: true },
+  { id: "c1-cocoa-dark", label: "Cocoa Dark", src: "/ad-slides/cocoa/cocoa-dark-marshmallow.webp", defaultWidth: 215, dropShadow: true, defaultOpacity: 1, defaultZ: 50, vibrant: true },
+  { id: "c1-happis-mocha", label: "Happis Mocha", src: "/ad-slides/cocoa/happis-valrhona.webp?v=2", defaultWidth: 215, dropShadow: true, defaultOpacity: 1, defaultZ: 50, vibrant: true },
+  { id: "c1-cocoa-swirl", label: "Cocoa Swirl", src: "/ad-slides/cocoa/cocoa-swirl.webp", defaultWidth: 215, dropShadow: true, defaultOpacity: 1, defaultZ: 50, vibrant: true },
+];
+
+function getCocoaStickersForTemplate(templateId: string): PosterStickerOption[] {
+  if (templateId === "oslo-cocoa-slide1-cover-v1") return COCOA_SLIDE1_STICKERS;
+  if (templateId === "oslo-cocoa-slide3-kumi-v1") return COCOA_SLIDE3_STICKERS;
+  if (templateId === "oslo-cocoa-slide4-cocoa-cafe-v1") return COCOA_SLIDE4_STICKERS;
+  if (templateId === "oslo-cocoa-slide5-happis-v1") return COCOA_SLIDE5_STICKERS;
+  return COCOA_ZINE_STICKERS;
+}
 
 type SafeZoneMode = "off" | "tiktok" | "ig" | "all";
 
@@ -110,7 +377,26 @@ export function AdPosterEditorLab() {
     [templateId]
   );
 
-  const [doc, setDoc] = useState<EditorDocState>(() => cloneTemplateState(AD_POSTER_TEMPLATES[0]));
+  const [docState, setDocState] = useState<{
+    templateId: string;
+    doc: EditorDocState;
+    dirty: boolean;
+  }>(() => ({
+    templateId: AD_POSTER_TEMPLATES[0].id,
+    doc: cloneTemplateState(AD_POSTER_TEMPLATES[0]),
+    dirty: false,
+  }));
+  const doc = docState.doc;
+  const setDoc = useCallback(
+    (updater: EditorDocState | ((prev: EditorDocState) => EditorDocState)) => {
+      setDocState((prev) => ({
+        ...prev,
+        doc: typeof updater === "function" ? updater(prev.doc) : updater,
+        dirty: true,
+      }));
+    },
+    []
+  );
   const [history, setHistory] = useState<EditorDocState[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [snapGuide, setSnapGuide] = useState<{ x: boolean; y: boolean }>({ x: false, y: false });
@@ -125,24 +411,31 @@ export function AdPosterEditorLab() {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [canvasScale, setCanvasScale] = useState(0.5);
 
-  // Hydrate saved state on mount & template switch
+  // Hydrate saved state on mount & template switch (cleanly resets dirty flag so untampered slides always reflect code defaults)
   useEffect(() => {
     const loaded = loadSavedDoc(currentTemplate);
-    setDoc(loaded);
+    setDocState({ templateId: currentTemplate.id, doc: loaded, dirty: false });
     setHistory([]);
     setSelectedId(null);
     setHasHydrated(true);
   }, [currentTemplate]);
 
-  // Persist to localStorage automatically
+  // Persist only when user actually edits the active template (prevents writing stale template docs across switches)
   useEffect(() => {
     if (!hasHydrated || typeof window === "undefined") return;
+    if (docState.templateId !== currentTemplate.id || !docState.dirty) return;
     try {
-      window.localStorage.setItem(`${STORAGE_PREFIX}${currentTemplate.id}`, JSON.stringify(doc));
+      window.localStorage.setItem(
+        `${STORAGE_PREFIX}${currentTemplate.id}`,
+        JSON.stringify(docState.doc)
+      );
+      window.dispatchEvent(
+        new CustomEvent("smakr-poster-saved", { detail: { templateId: currentTemplate.id } })
+      );
     } catch {
       // Ignore storage quota errors
     }
-  }, [doc, currentTemplate.id, hasHydrated]);
+  }, [docState, currentTemplate.id, hasHydrated]);
 
   const { width: canvasW, height: canvasH } = useMemo(
     () => getPosterCanvasSize(doc.aspect),
@@ -197,10 +490,13 @@ export function AdPosterEditorLab() {
   const handleReset = useCallback(() => {
     pushHistory(doc);
     const fresh = cloneTemplateState(currentTemplate);
-    setDoc(fresh);
+    setDocState({ templateId: currentTemplate.id, doc: fresh, dirty: false });
     setSelectedId(null);
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(`${STORAGE_PREFIX}${currentTemplate.id}`);
+      window.dispatchEvent(
+        new CustomEvent("smakr-poster-saved", { detail: { templateId: currentTemplate.id } })
+      );
     }
   }, [currentTemplate, doc, pushHistory]);
 
@@ -428,9 +724,9 @@ export function AdPosterEditorLab() {
     }
   };
 
-  const handleAddBiscuitSticker = (sticker: (typeof BISCOFF_BISCUIT_STICKERS)[number]) => {
+  const handleAddSticker = (sticker: PosterStickerOption) => {
     pushHistory(doc);
-    const id = `biscuit-${sticker.id}-${Date.now()}`;
+    const id = `sticker-${sticker.id}-${Date.now()}`;
     const newLayer: ImagePosterLayer = {
       id,
       label: sticker.label,
@@ -438,19 +734,98 @@ export function AdPosterEditorLab() {
       x: Math.round((canvasW - sticker.defaultWidth) / 2),
       y: Math.round(canvasH * 0.45),
       width: sticker.defaultWidth,
-      rotation: -14,
-      zIndex: 5,
-      opacity: 0.92,
+      rotation: 0,
+      zIndex: sticker.defaultZ ?? 15,
+      opacity: sticker.defaultOpacity ?? 0.94,
       visible: true,
       src: sticker.src,
       objectFit: "contain",
-      dropShadow: true,
+      dropShadow: sticker.dropShadow,
+      vibrant: sticker.vibrant,
     };
     setDoc((prev) => ({
       ...prev,
       layers: [...prev.layers, newLayer],
     }));
     setSelectedId(id);
+  };
+
+  const isForegroundOverlay = (layer: PosterLayer) =>
+    layer.type !== "image" || layer.id.includes("mascot") || layer.id.includes("logo");
+
+  const overlayLayers = doc.layers.filter(isForegroundOverlay);
+  const anyOverlayVisible = overlayLayers.some((l) => l.visible);
+  const allOverlayLocked =
+    overlayLayers.length > 0 && overlayLayers.every((l) => Boolean(l.locked));
+  const hiddenLayerCount = doc.layers.filter((l) => !l.visible).length;
+
+  const handleToggleTopOverlays = () => {
+    if (overlayLayers.length === 0) return;
+    pushHistory(doc);
+    const nextVisible = !anyOverlayVisible;
+    setDoc((prev) => ({
+      ...prev,
+      layers: prev.layers.map((l) =>
+        isForegroundOverlay(l) ? { ...l, visible: nextVisible } : l
+      ),
+    }));
+  };
+
+  const handleToggleLockTop = () => {
+    if (overlayLayers.length === 0) return;
+    pushHistory(doc);
+    const nextLocked = !allOverlayLocked;
+    setDoc((prev) => ({
+      ...prev,
+      layers: prev.layers.map((l) =>
+        isForegroundOverlay(l) ? { ...l, locked: nextLocked } : l
+      ),
+    }));
+  };
+
+  const handleShowAllLayers = () => {
+    if (hiddenLayerCount === 0) return;
+    pushHistory(doc);
+    setDoc((prev) => ({
+      ...prev,
+      layers: prev.layers.map((l) => ({ ...l, visible: true })),
+    }));
+  };
+
+  const handleSoloSelected = () => {
+    if (!selectedId) return;
+    pushHistory(doc);
+    const alreadySolo =
+      doc.layers.length > 1 &&
+      doc.layers.every((l) => (l.id === selectedId ? l.visible : !l.visible));
+    setDoc((prev) => ({
+      ...prev,
+      layers: prev.layers.map((l) => ({
+        ...l,
+        visible: alreadySolo ? true : l.id === selectedId,
+      })),
+    }));
+  };
+
+  const handleDuplicateLayer = (layerId: string) => {
+    const target = doc.layers.find((l) => l.id === layerId);
+    if (!target) return;
+    pushHistory(doc);
+    const newId = `${target.id}-copy-${Date.now()}`;
+    const cloned: PosterLayer = {
+      ...target,
+      id: newId,
+      label: `${target.label} (copy)`,
+      x: Math.round(target.x + 28),
+      y: Math.round(target.y + 28),
+      locked: false,
+      visible: true,
+    };
+    setDoc((prev) => ({
+      ...prev,
+      layers: [...prev.layers, cloned],
+    }));
+    setSelectedId(newId);
   };
 
   const handleDeleteLayer = (layerId: string) => {
@@ -701,10 +1076,10 @@ export function AdPosterEditorLab() {
       </div>
 
       {/* ── MAIN 3-COLUMN WORKSPACE: LAYERS | CANVAS | INSPECTOR ── */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[240px_1fr_290px] gap-3">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[272px_1fr_290px] gap-3">
         {/* LEFT: LAYERS PANEL */}
         <aside className={`${showMobileControls ? "flex" : "hidden"} lg:flex order-2 lg:order-1 rounded-2xl bg-[#1C1A18] border border-white/10 p-3 flex-col min-h-0 overflow-hidden`}>
-          <div className="flex items-center justify-between mb-2 pb-2 border-b border-white/10">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5 text-xs font-bold text-white">
               <Layers className="w-3.5 h-3.5 text-[#e84a27]" />
               <span>Layers</span>
@@ -714,6 +1089,60 @@ export function AdPosterEditorLab() {
             </span>
           </div>
 
+          {/* Quick visibility / lock / solo bar for unobstructed cup placement */}
+          <div className="flex flex-wrap gap-1 mb-2 pb-2 border-b border-white/10">
+            {overlayLayers.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleToggleTopOverlays}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer transition-colors ${
+                    !anyOverlayVisible
+                      ? "bg-[#e84a27]/20 border-[#e84a27]/60 text-[#ff8669]"
+                      : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-zinc-300"
+                  }`}
+                  title="Hide or show foreground header, title, mascot & CTA"
+                >
+                  {anyOverlayVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                  <span>{anyOverlayVisible ? "Hide Top" : "Show Top"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleLockTop}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer transition-colors ${
+                    allOverlayLocked
+                      ? "bg-[#e84a27]/20 border-[#e84a27]/60 text-[#ff8669]"
+                      : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-zinc-300"
+                  }`}
+                  title="Lock foreground overlays so clicks pass through to cups underneath"
+                >
+                  {allOverlayLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                  <span>{allOverlayLocked ? "Unlock Top" : "Lock Top"}</span>
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={handleSoloSelected}
+              disabled={!selectedId}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-white/[0.04] hover:bg-white/[0.09] disabled:opacity-40 border border-white/10 text-zinc-300 cursor-pointer disabled:cursor-default transition-colors"
+              title="Toggle solo visibility on selected layer"
+            >
+              <span>Solo</span>
+            </button>
+            {hiddenLayerCount > 0 && (
+              <button
+                type="button"
+                onClick={handleShowAllLayers}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 cursor-pointer transition-colors"
+                title="Show all hidden layers"
+              >
+                <Eye className="w-3 h-3" />
+                <span>Show All ({hiddenLayerCount})</span>
+              </button>
+            )}
+          </div>
+
           <div className="flex-1 overflow-y-auto space-y-1 pr-0.5">
             {sortedLayersTopFirst.map((layer) => {
               const isSel = layer.id === selectedId;
@@ -721,15 +1150,34 @@ export function AdPosterEditorLab() {
                 <div
                   key={layer.id}
                   onClick={() => setSelectedId(layer.id)}
-                  className={`group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition-colors ${
+                  className={`group flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-xl text-xs cursor-pointer transition-colors ${
                     isSel
                       ? "bg-[#e84a27]/20 border border-[#e84a27]/70 text-white"
                       : "bg-white/[0.03] hover:bg-white/[0.07] border border-transparent text-zinc-300"
                   }`}
                 >
-                  <span className={`truncate font-semibold ${!layer.visible ? "opacity-40 line-through" : ""}`}>
-                    {layer.label}
-                  </span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {layer.type === "image" && (
+                      <div className="w-6 h-6 rounded-md bg-white/10 shrink-0 flex items-center justify-center overflow-hidden p-0.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={layer.src}
+                          alt=""
+                          draggable={false}
+                          className="w-full h-full object-contain"
+                          style={{
+                            transform:
+                              layer.flipX || layer.flipY
+                                ? `scale(${layer.flipX ? -1 : 1}, ${layer.flipY ? -1 : 1})`
+                                : undefined,
+                          }}
+                        />
+                      </div>
+                    )}
+                    <span className={`truncate font-semibold ${!layer.visible ? "opacity-40 line-through" : ""}`}>
+                      {layer.label}
+                    </span>
+                  </div>
                   <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
@@ -796,14 +1244,21 @@ export function AdPosterEditorLab() {
 
           <div className="mt-2 pt-2 border-t border-white/10">
             <div className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 mb-1.5">
-              Add Biscuit
+              {currentTemplate.id === "oslo-cocoa-slide1-cover-v1"
+                ? "Add Trinkets & Cups"
+                : currentTemplate.id.startsWith("oslo-cocoa-")
+                  ? "Add Doodle, Contour or Spice"
+                  : "Add Biscuit"}
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {BISCOFF_BISCUIT_STICKERS.map((sticker) => (
+            <div className="grid grid-cols-2 gap-1.5 max-h-64 overflow-y-auto pr-0.5">
+              {(currentTemplate.id.startsWith("oslo-cocoa-")
+                ? getCocoaStickersForTemplate(currentTemplate.id)
+                : BISCOFF_BISCUIT_STICKERS
+              ).map((sticker) => (
                 <button
                   key={sticker.id}
                   type="button"
-                  onClick={() => handleAddBiscuitSticker(sticker)}
+                  onClick={() => handleAddSticker(sticker)}
                   className="flex flex-col items-center gap-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-[#e84a27]/60 px-2 py-1.5 cursor-pointer transition-colors"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -813,7 +1268,7 @@ export function AdPosterEditorLab() {
                     className="h-8 w-auto object-contain drop-shadow"
                     draggable={false}
                   />
-                  <span className="text-[10px] font-semibold text-zinc-300 leading-tight">
+                  <span className="text-[10px] font-semibold text-zinc-300 leading-tight text-center">
                     {sticker.label}
                   </span>
                 </button>
@@ -1155,14 +1610,24 @@ export function AdPosterEditorLab() {
                     <MoveVertical className="w-3.5 h-3.5" />
                   </button>
                   {!selectedLayer.locked && (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteLayer(selectedLayer.id)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 cursor-pointer"
-                      title="Delete layer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleDuplicateLayer(selectedLayer.id)}
+                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 cursor-pointer"
+                        title="Duplicate layer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteLayer(selectedLayer.id)}
+                        className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 cursor-pointer"
+                        title="Delete layer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
@@ -1206,8 +1671,8 @@ export function AdPosterEditorLab() {
                 <SliderField
                   label={`Rotation (${selectedLayer.rotation}°)`}
                   value={selectedLayer.rotation}
-                  min={-45}
-                  max={45}
+                  min={-180}
+                  max={180}
                   onReset={() => updateLayer(selectedLayer.id, { rotation: 0 }, true)}
                   onChange={(v) => updateLayer(selectedLayer.id, { rotation: v })}
                 />
@@ -1241,13 +1706,82 @@ export function AdPosterEditorLab() {
               {/* IMAGE CONTROLS */}
               {selectedLayer.type === "image" && (
                 <div className="space-y-2.5 pt-2 border-t border-white/10">
+                  {(selectedLayer.id.includes("mascot") ||
+                    selectedLayer.src.startsWith("/mascot/")) && (
+                    <div className="space-y-1.5 pb-2 border-b border-white/10">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        Mascot Style
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 max-h-72 overflow-y-auto pr-0.5">
+                        {SAVED_MASCOT_VARIATIONS.map((v) => {
+                          const active = selectedLayer.src === v.svgUrl;
+                          return (
+                            <button
+                              key={v.id}
+                              type="button"
+                              onClick={() =>
+                                updateLayer(selectedLayer.id, { src: v.svgUrl }, true)
+                              }
+                              className={`flex items-center gap-1.5 rounded-lg border p-1.5 text-left transition cursor-pointer ${
+                                active
+                                  ? "border-[#e84a27] bg-[#e84a27]/15 text-white"
+                                  : "border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10"
+                              }`}
+                              title={v.label}
+                            >
+                              <div className="h-7 w-7 shrink-0 rounded bg-[#F7F2E8] p-0.5 flex items-center justify-center overflow-hidden">
+                                <img
+                                  src={v.svgUrl}
+                                  alt={v.shortLabel}
+                                  className="h-full w-full object-contain"
+                                />
+                              </div>
+                              <span className="text-[10px] font-bold leading-tight truncate">
+                                {v.shortLabel}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   <SliderField
                     label={`Image Width (${selectedLayer.width}px)`}
                     value={selectedLayer.width}
-                    min={120}
+                    min={40}
                     max={1200}
                     onChange={(v) => updateLayer(selectedLayer.id, { width: v })}
                   />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateLayer(selectedLayer.id, { flipX: !selectedLayer.flipX }, true)
+                      }
+                      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                        selectedLayer.flipX
+                          ? "bg-[#e84a27] border-[#e84a27] text-white"
+                          : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-zinc-200"
+                      }`}
+                    >
+                      <FlipHorizontal className="w-3.5 h-3.5" />
+                      <span>Flip H</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateLayer(selectedLayer.id, { flipY: !selectedLayer.flipY }, true)
+                      }
+                      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                        selectedLayer.flipY
+                          ? "bg-[#e84a27] border-[#e84a27] text-white"
+                          : "bg-white/[0.04] hover:bg-white/[0.09] border-white/10 text-zinc-200"
+                      }`}
+                    >
+                      <FlipVertical className="w-3.5 h-3.5" />
+                      <span>Flip V</span>
+                    </button>
+                  </div>
                   {selectedLayer.height !== undefined && (
                     <>
                       <SliderField
@@ -1309,6 +1843,17 @@ export function AdPosterEditorLab() {
                       className="accent-[#e84a27] w-4 h-4"
                     />
                   </label>
+                  <label className="flex items-center justify-between text-xs text-zinc-300 cursor-pointer">
+                    <span className="font-semibold">Vibrant Color Boost</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(selectedLayer.vibrant)}
+                      onChange={(e) =>
+                        updateLayer(selectedLayer.id, { vibrant: e.target.checked }, true)
+                      }
+                      className="accent-[#e84a27] w-4 h-4"
+                    />
+                  </label>
                 </div>
               )}
 
@@ -1358,6 +1903,17 @@ export function AdPosterEditorLab() {
                       onChange={(v) => updateLayer(selectedLayer.id, { dividerWidth: v })}
                     />
                   )}
+                  <label className="flex items-center justify-between text-xs text-zinc-300 cursor-pointer">
+                    <span className="font-semibold">Soft Fade Behind Logo</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(selectedLayer.softMist)}
+                      onChange={(e) =>
+                        updateLayer(selectedLayer.id, { softMist: e.target.checked }, true)
+                      }
+                      className="accent-[#e84a27] w-4 h-4"
+                    />
+                  </label>
                 </div>
               )}
 
@@ -1435,6 +1991,17 @@ export function AdPosterEditorLab() {
                     value={selectedLayer.color}
                     onChange={(hex) => updateLayer(selectedLayer.id, { color: hex }, true)}
                   />
+                  <label className="flex items-center justify-between text-xs text-zinc-300 cursor-pointer">
+                    <span className="font-semibold">Soft Fade Behind Text</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(selectedLayer.softMist)}
+                      onChange={(e) =>
+                        updateLayer(selectedLayer.id, { softMist: e.target.checked }, true)
+                      }
+                      className="accent-[#e84a27] w-4 h-4"
+                    />
+                  </label>
                 </div>
               )}
 
@@ -1714,6 +2281,7 @@ function EditableLayerNode({
         zIndex: layer.zIndex,
         opacity: layer.opacity,
         cursor: layer.locked ? "default" : "grab",
+        pointerEvents: layer.locked ? "none" : "auto",
         outline: isSelected ? `${Math.max(2, Math.round(2 * invScale))}px solid #E84A27` : "none",
         outlineOffset: isSelected ? Math.round(3 * invScale) : 0,
       }}
@@ -1740,7 +2308,7 @@ function EditableLayerNode({
           style={{
             width: "100%",
             height: layer.height ? "100%" : "auto",
-            overflow: layer.softMist ? "visible" : "hidden",
+            overflow: layer.softMist || layer.dropShadow ? "visible" : "hidden",
             borderRadius: layer.softMist ? 24 : layer.borderRadius,
             backgroundColor: layer.softMist ? "rgba(250, 247, 242, 0.68)" : undefined,
             boxShadow: layer.softMist ? "0 0 28px 18px rgba(250, 247, 242, 0.80)" : undefined,
@@ -1763,18 +2331,31 @@ function EditableLayerNode({
               objectFit: layer.objectFit ?? "contain",
               objectPosition: layer.objectPosition ?? "center",
               transform:
-                layer.mapScale || layer.mapOffsetX || layer.mapOffsetY
-                  ? `scale(${layer.mapScale ?? 1}) translate(${layer.mapOffsetX ?? 0}%, ${layer.mapOffsetY ?? 0}%)`
-                  : undefined,
+                [
+                  layer.flipX || layer.flipY
+                    ? `scale(${layer.flipX ? -1 : 1}, ${layer.flipY ? -1 : 1})`
+                    : "",
+                  layer.mapScale || layer.mapOffsetX || layer.mapOffsetY
+                    ? `scale(${layer.mapScale ?? 1}) translate(${layer.mapOffsetX ?? 0}%, ${layer.mapOffsetY ?? 0}%)`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined,
               transformOrigin: "center center",
               display: "block",
-              filter: layer.softMist
-                ? "drop-shadow(0 2px 10px rgba(250, 247, 242, 0.96))"
-                : layer.dropShadow
-                ? "drop-shadow(0 16px 26px rgba(24, 22, 21, 0.14))"
-                : layer.topFade || layer.bottomFade || layer.mapScale
-                ? "saturate(0.92) contrast(1.02) hue-rotate(-4deg)"
-                : undefined,
+              filter:
+                [
+                  layer.vibrant ? "saturate(1.26) contrast(1.08) brightness(1.03)" : "",
+                  layer.softMist
+                    ? "drop-shadow(0 2px 10px rgba(250, 247, 242, 0.96))"
+                    : layer.dropShadow
+                      ? "drop-shadow(0 16px 24px rgba(24, 22, 21, 0.20))"
+                      : layer.topFade || layer.bottomFade || layer.mapScale
+                        ? "saturate(0.92) contrast(1.02) hue-rotate(-4deg)"
+                        : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined,
             }}
           />
           {layer.scrimColor && (
@@ -2062,6 +2643,12 @@ function EditableLayerNode({
             textTransform: layer.uppercase ? "uppercase" : undefined,
             whiteSpace: "pre-line",
             pointerEvents: "none",
+            ...(layer.textOutline
+              ? {
+                  WebkitTextStroke: "5px rgba(250, 247, 242, 0.96)",
+                  paintOrder: "stroke fill",
+                }
+              : {}),
           }}
         >
           <span

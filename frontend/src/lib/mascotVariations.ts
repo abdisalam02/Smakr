@@ -7,10 +7,23 @@ export interface SavedMascotVariation {
     | "thinking-tee"
     | "norwegian-sweater"
     | "thinking-sweater"
-    | "cable-sweater";
+    | "cable-sweater"
+    | "cocoa-sweater"
+    | "cocoa-hoodie"
+    | "cocoa-hoodie-hat"
+    | "cocoa-hoodie-hat-orange"
+    | "cocoa-hoodie-hat-oat"
+    | "cocoa-hoodie-hat-grey"
+    | "cocoa-hoodie-hat-pine"
+    | "cocoa-hoodie-hat-sage"
+    | "cocoa-hoodie-hat-navy"
+    | "cocoa-hoodie-hat-ice"
+    | "cocoa-hoodie-hat-caramel"
+    | "cocoa-hoodie-hat-burgundy"
+    | "cocoa-hoodie-hat-ochre";
   label: string;
   shortLabel: string;
-  pose: "Pointing" | "Thinking" | "Crossed Arms";
+  pose: "Pointing" | "Thinking" | "Crossed Arms" | "Warm Drinks";
   outfit: string;
   svgUrl: string;
   filename: string;
@@ -93,5 +106,122 @@ export const SAVED_MASCOT_VARIATIONS: readonly SavedMascotVariation[] = [
     outfit: "Roasted Chestnut Aran Cables + Dropped Shoulders",
     svgUrl: "/mascot/smakr-cable-sweater.svg",
     filename: "smakr-cable-sweater.svg",
+  },
+  {
+    id: "cocoa-sweater",
+    label: "Cozy Hot Cocoa · Norwegian Wool",
+    shortLabel: "Cocoa Wool",
+    pose: "Warm Drinks",
+    outfit: "Marius / Setesdal Wool Sweater + Steaming Cocoa Mug",
+    svgUrl: "/mascot/smakr-cocoa-sweater.svg",
+    filename: "smakr-cocoa-sweater.svg",
+  },
+  {
+    id: "cocoa-hoodie",
+    label: "Cozy Hot Cocoa · Zip Hoodie",
+    shortLabel: "Cocoa Hoodie",
+    pose: "Warm Drinks",
+    outfit: "Powder Blue Open Peeps Hoodie + Steaming Cocoa Mug",
+    svgUrl: "/mascot/smakr-cocoa-hoodie.svg",
+    filename: "smakr-cocoa-hoodie.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat",
+    label: "Cozy Hot Cocoa · Sherpa Hat & Charcoal Hoodie",
+    shortLabel: "Cocoa Sherpa Hat",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Earflap Hat, 4A Curls & Matching Zip Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat.svg",
+    filename: "smakr-cocoa-hoodie-hat.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-orange",
+    label: "Sherpa Hat · Smakr Orange Hoodie",
+    shortLabel: "Hat · Smakr Orange",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls, Smakr Orange Hoodie & Cream Mug",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-orange.svg",
+    filename: "smakr-cocoa-hoodie-hat-orange.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-oat",
+    label: "Sherpa Hat · Warm Oat Cream Hoodie",
+    shortLabel: "Hat · Warm Oat",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls & Warm Oat Cream Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-oat.svg",
+    filename: "smakr-cocoa-hoodie-hat-oat.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-grey",
+    label: "Sherpa Hat · Heather Grey Hoodie",
+    shortLabel: "Hat · Heather Grey",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls & Heather Grey Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-grey.svg",
+    filename: "smakr-cocoa-hoodie-hat-grey.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-pine",
+    label: "Sherpa Hat · Nordic Pine Hoodie",
+    shortLabel: "Hat · Nordic Pine",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls & Nordic Pine Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-pine.svg",
+    filename: "smakr-cocoa-hoodie-hat-pine.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-sage",
+    label: "Sherpa Hat · Muted Sage Hoodie",
+    shortLabel: "Hat · Muted Sage",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls & Muted Sage Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-sage.svg",
+    filename: "smakr-cocoa-hoodie-hat-sage.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-navy",
+    label: "Sherpa Hat · Nordic Navy Hoodie",
+    shortLabel: "Hat · Nordic Navy",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls & Nordic Navy Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-navy.svg",
+    filename: "smakr-cocoa-hoodie-hat-navy.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-ice",
+    label: "Sherpa Hat · Winter Ice Blue Hoodie",
+    shortLabel: "Hat · Ice Blue",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls & Winter Ice Blue Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-ice.svg",
+    filename: "smakr-cocoa-hoodie-hat-ice.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-caramel",
+    label: "Sherpa Hat · Caramel Toffee Hoodie",
+    shortLabel: "Hat · Caramel",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls & Caramel Toffee Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-caramel.svg",
+    filename: "smakr-cocoa-hoodie-hat-caramel.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-burgundy",
+    label: "Sherpa Hat · Mulled Burgundy Hoodie",
+    shortLabel: "Hat · Burgundy",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls, Mulled Burgundy Hoodie & Cream Mug",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-burgundy.svg",
+    filename: "smakr-cocoa-hoodie-hat-burgundy.svg",
+  },
+  {
+    id: "cocoa-hoodie-hat-ochre",
+    label: "Sherpa Hat · Golden Ochre Hoodie",
+    shortLabel: "Hat · Ochre",
+    pose: "Warm Drinks",
+    outfit: "Charcoal Sherpa Hat, 4A Curls & Golden Ochre Hoodie",
+    svgUrl: "/mascot/smakr-cocoa-hoodie-hat-ochre.svg",
+    filename: "smakr-cocoa-hoodie-hat-ochre.svg",
   },
 ] as const;

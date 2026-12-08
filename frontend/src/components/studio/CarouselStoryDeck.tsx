@@ -2,11 +2,12 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import { toBlob } from "html-to-image";
-import { Cookie, Download, Loader2, Maximize2, SlidersHorizontal, Snowflake, Sparkles, Ticket, TreePine, Type, X } from "lucide-react";
+import { Coffee, Cookie, Download, Loader2, Maximize2, SlidersHorizontal, Snowflake, Sparkles, Ticket, TreePine, Type, X } from "lucide-react";
 import { comico, anton } from "@/lib/fonts";
 import { SmakrMascotRig } from "@/components/studio/SmakrMascotRig";
 import { OFFICIAL_SMAKR_MASCOT_CONFIG } from "@/lib/officialSmakrMascot";
 import { VinterlandCravingsSlideCanvas } from "@/components/studio/VinterlandCravingsSlideCanvas";
+import { CocoaOsloSlideCanvas } from "@/components/studio/CocoaOsloSlideCanvas";
 import {
   BISCOFF_FONT_VARIANTS,
   BiscoffOsloSlideCanvas,
@@ -18,7 +19,7 @@ import {
   type BiscoffMapStyleMode,
 } from "@/components/studio/BiscoffOsloSlideCanvas";
 
-export type StoryPresetId = "biscoff-oslo" | "vinterland-cravings" | "how-smakr-works" | "oslo-snowfall-bowls" | "oslo-popup-radar";
+export type StoryPresetId = "cocoa-oslo" | "biscoff-oslo" | "vinterland-cravings" | "how-smakr-works" | "oslo-snowfall-bowls" | "oslo-popup-radar";
 export type StoryAspectId = "1:1" | "4:5" | "3:4" | "9:16";
 
 function getStoryNativeHeight(aspect: StoryAspectId): number {
@@ -29,6 +30,7 @@ function getStoryNativeHeight(aspect: StoryAspectId): number {
 }
 
 const STORY_PRESET_LABELS: Record<StoryPresetId, string> = {
+  "cocoa-oslo": "☕ Oslo Hot Cocoa Guide — 5 Slides",
   "biscoff-oslo": "🍪 Oslo Biscoff Guide — 3 Slides",
   "vinterland-cravings": "🎄 Jul i Vinterland Cravings — 3 Slides",
   "how-smakr-works": "How Smakr Works (5 Slides)",
@@ -347,6 +349,14 @@ const BISCOFF_SLIDE_META: SlideMetaEntry[] = [
   { num: 1, pillLabel: "01 · BISCOFF DRIP INTRO", fileSlug: "smakr_biscoff_slide_01" },
   { num: 2, pillLabel: "02 · COOKIES, AÇAÍ & MATCHA", fileSlug: "smakr_biscoff_slide_02" },
   { num: 3, pillLabel: "03 · WAFFLES & CHEESECAKE", fileSlug: "smakr_biscoff_slide_03" },
+];
+
+const COCOA_SLIDE_META: SlideMetaEntry[] = [
+  { num: 1, pillLabel: "01 · HOT COCOA WALL COVER", fileSlug: "smakr_cocoa_slide_01_cover" },
+  { num: 2, pillLabel: "02 · PAPEGØYE (1 DRINK)", fileSlug: "smakr_cocoa_slide_02_papegoye" },
+  { num: 3, pillLabel: "03 · KUMI (2 DRINKS)", fileSlug: "smakr_cocoa_slide_03_kumi" },
+  { num: 4, pillLabel: "04 · COCOA CAFÉ (2 DRINKS)", fileSlug: "smakr_cocoa_slide_04_cocoa_cafe" },
+  { num: 5, pillLabel: "05 · HAPPIS (2 DRINKS + CTA)", fileSlug: "smakr_cocoa_slide_05_happis" },
 ];
 
 interface PopupPolaroidCard {
@@ -4543,7 +4553,7 @@ function StorySlideCanvas({
 }
 
 export function CarouselStoryDeck() {
-  const [presetId, setPresetId] = useState<StoryPresetId>("biscoff-oslo");
+  const [presetId, setPresetId] = useState<StoryPresetId>("cocoa-oslo");
   const [aspect, setAspect] = useState<StoryAspectId>("4:5");
   const [biscoffFont, setBiscoffFont] = useState<BiscoffFontVariantId>("pally");
   const [biscoffDeclutter, setBiscoffDeclutter] = useState<BiscoffDeclutterOptions>(
@@ -4555,15 +4565,17 @@ export function CarouselStoryDeck() {
   const slideRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const activeSlides =
-    presetId === "biscoff-oslo"
-      ? BISCOFF_SLIDE_META
-      : presetId === "vinterland-cravings"
-        ? VINTERLAND_SLIDE_META
-        : presetId === "oslo-snowfall-bowls"
-          ? SNOWFALL_SLIDE_META
-          : presetId === "oslo-popup-radar"
-            ? POPUP_SLIDE_META
-            : SLIDE_META;
+    presetId === "cocoa-oslo"
+      ? COCOA_SLIDE_META
+      : presetId === "biscoff-oslo"
+        ? BISCOFF_SLIDE_META
+        : presetId === "vinterland-cravings"
+          ? VINTERLAND_SLIDE_META
+          : presetId === "oslo-snowfall-bowls"
+            ? SNOWFALL_SLIDE_META
+            : presetId === "oslo-popup-radar"
+              ? POPUP_SLIDE_META
+              : SLIDE_META;
   const activePresetLabel = STORY_PRESET_LABELS[presetId];
   const is916 = aspect === "9:16";
   const is11 = aspect === "1:1";
@@ -4590,7 +4602,13 @@ export function CarouselStoryDeck() {
   };
 
   const renderSlideCanvas = (slideNum: 1 | 2 | 3 | 4 | 5) =>
-    presetId === "biscoff-oslo" ? (
+    presetId === "cocoa-oslo" ? (
+      <CocoaOsloSlideCanvas
+        slideNum={slideNum}
+        aspect={aspect}
+        fontVariant={biscoffFont}
+      />
+    ) : presetId === "biscoff-oslo" ? (
       <BiscoffOsloSlideCanvas
         slideNum={slideNum === 2 || slideNum === 3 ? slideNum : 1}
         aspect={aspect}
@@ -4730,6 +4748,19 @@ export function CarouselStoryDeck() {
             <Cookie className="w-3.5 h-3.5" />
             <span>Preset 5: {STORY_PRESET_LABELS["biscoff-oslo"]}</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => selectPreset("cocoa-oslo")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              presetId === "cocoa-oslo"
+                ? "bg-[#e84a27] text-white shadow-sm"
+                : "bg-white/5 text-zinc-300 hover:bg-white/10"
+            }`}
+          >
+            <Coffee className="w-3.5 h-3.5" />
+            <span>Preset 6: {STORY_PRESET_LABELS["cocoa-oslo"]}</span>
+          </button>
         </div>
 
         {/* Aspect + Batch Export */}
@@ -4793,8 +4824,8 @@ export function CarouselStoryDeck() {
         </div>
       </div>
 
-      {/* Headline & Dish Font Switcher + Slides 2 & 3 Declutter Toggles for Preset 5 (Biscoff) */}
-      {presetId === "biscoff-oslo" && (
+      {/* Headline & Dish Font Switcher (Presets 5 & 6) + Declutter Toggles (Preset 5) */}
+      {(presetId === "biscoff-oslo" || presetId === "cocoa-oslo") && (
         <div className="space-y-2.5 mb-5">
           <div className="rounded-2xl bg-[#1C1A18] border border-white/10 px-3.5 py-2.5 flex flex-wrap items-center gap-2 shadow-lg">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 mr-1">
@@ -4821,6 +4852,7 @@ export function CarouselStoryDeck() {
             })}
           </div>
 
+          {presetId === "biscoff-oslo" && (
           <div className="rounded-2xl bg-[#1C1A18] border border-white/10 px-3.5 py-2.5 flex flex-wrap items-center gap-2 shadow-lg">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 mr-1">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#e84a27]" />
@@ -4945,6 +4977,7 @@ export function CarouselStoryDeck() {
               Biscuits: {biscoffDeclutter.subtleBiscuits ? "Small 148px (New)" : "Giant 364px (Old)"}
             </button>
           </div>
+          )}
         </div>
       )}
 

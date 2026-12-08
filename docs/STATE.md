@@ -1,10 +1,11 @@
 # STATE.md — CityPulse / Smakr (read first, keep <= 30 lines)
 
-Updated: 2026-12-03
+Updated: 2026-12-07
 
 ## Now
-- Preset 5 `"Oslo Biscoff Guide"` (`biscoff-oslo`, `BiscoffOsloSlideCanvas.tsx` in `/ad-reel`) ready: Slide 1 frosted map + floating Biscoff jar/drip over `i` in `For the Biscoff Lovers`, and unified Slides 2–3 (dimmed Oslo map backdrop, 5 transparent spot logos, closer-to-dish alignment, Pally dish titles, & right-middle mascot CTA) synced 1:1 to Poster Editing Lab (`oslo-biscoff-slide2-v2` & `oslo-biscoff-slide3-v2`).
-- Security & verification checks current (`npm run verify` clean); awaiting live review at `/ad-reel` and earlier sign-off before seeding `Palate`, `Haralds Vaffel`, and `Crêperie de Mari`.
+- Added `smakr-cocoa-hoodie-hat.svg` + 10 hoodie colorway options (`smakr-cocoa-hoodie-hat-*.svg`, including Smakr Orange `#E84A27`) preserving `smakr-cocoa-hoodie.svg`, all registered in `mascotVariations.ts` and selectable in the expanded `AdPosterEditorLab.tsx` Mascot Style picker.
+- Aligned Slides 2–5 onto unified rails (`y: 36` SMAKR, `cy: 216` logos, `y: 324` addresses, `y: 1108` dish titles), synced `smakr-cocoa-hoodie-hat-orange.svg` onto Slide 1 (`x:228 y:336 w:625`) & Slide 5, & boosted Slide 1 cups (`opacity: 1` + `vibrant: true`) in `adPosterTemplates.ts` (`smakr_poster_editor_v26_`).
+- Preset 5 `"Oslo Biscoff Guide"` (`biscoff-oslo`) & security/perf verification checks current (`npm run verify` clean); awaiting live review at `/ad-reel`.
 
 ## Next (max 3)
 1. User to review & confirm KFC Storo storefront, VEKTER guard, spot logos/photos, and rendered 60fps motion preview (`kfc_ad_assets_and_motion_preview.md`).
@@ -21,8 +22,8 @@ Updated: 2026-12-03
 - TODO-VERIFY: confirm partner claim copy before launch.
 
 ## Recent (max 5, one line each)
+- 2026-12-06 — Redesigned `smakr-cocoa-hoodie.svg` mug (`#E84A27` + 4-tier cream) locked to hands, preserved `smakr-cocoa-sweater.svg`, & added `.agents/skills/smakr-mascot-svg/` workspace skill encoding SVG craft & QA rules
 - 2026-12-03 — Fixed map swipe & nav drag (`MapSnowOverlay` pauses on pan/selection, throttled `WinterSnowCanvas` `28fps`/DPR `1`, stripped `backdrop-blur-xl` + per-swipe reflows in `MapNeighborhoodDock`, suspended hidden mobile `HomeView` Feed + off-screen popup ticks); 29/29 perf checks
 - 2026-12-03 — Eliminated Dec 1 Winter boot hitches (unified single-canvas `PeepsBootScreen`, baked `48.1 KB` `oslo-map-backdrop-winter.webp`, fixed `WinterSnowCanvas` `paused` teardown, deferred `MapRadarView` mount & marker attachment until `!isBooting`, removed `styledata -> triggerRepaint`), added `docs/PERFORMANCE_LOG.md` + 23/23 `check-performance.mjs` guards (`npm run verify` clean)
 - 2026-12-03 — Generated & cut out `belgian_waffle.webp` (`69.5 KB`) for `Amora Society` & `acai_bowl.webp` (`62.9 KB`) for `Smoothie Zone` via `cutout-food-icon.mjs`, registered in `FoodIcons.tsx`/`iconRegistry.ts`/`taxonomy.ts`, & updated `staged_candidates.json`; `npm run verify` clean
 - 2026-12-03 — Staged `Amora Society` (`Biscoff Belgian Waffle`) & `Smoothie Zone` (`Biscoff Crunch Açaí`) in `staged_candidates.json` with cached Supabase Storage photos; verified & ready for `/admin/seeding-lab`
-- 2026-12-03 — Cleaned up Slide 1 footer (borderless Warm Oat dots & text directly on cream pool) & thickened Comico `SMAKR` wordmark via `0.042em` stroke-fill across slides, Poster Lab, & `SmakrLogo.tsx`; `npm run verify` clean

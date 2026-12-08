@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Comico';
+  src: url('../public/fonts/Comico-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'GeneralSans';
+  src: url('../public/fonts/GeneralSans-Variable.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'CabinetGrotesk';
+  src: url('../public/fonts/CabinetGrotesk-Variable.woff2') format('woff2');
+  font-weight: 500 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Pally';
+  src: url('../public/fonts/Pally-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+}
+
+* {
+  box-sizing: border-box;
+}
