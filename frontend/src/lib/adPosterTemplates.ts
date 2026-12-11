@@ -1,6 +1,6 @@
 export type PosterAspectId = "4:5" | "1:1" | "3:4" | "9:16";
 export type PosterFontId = "pally" | "comico" | "jakarta";
-export const POSTER_EDITOR_STORAGE_PREFIX = "smakr_poster_editor_v34_";
+export const POSTER_EDITOR_STORAGE_PREFIX = "smakr_poster_editor_v35_";
 
 export interface BasePosterLayer {
   id: string;
@@ -648,9 +648,9 @@ export const AD_POSTER_TEMPLATES: AdPosterTemplate[] = [
         id: "fd2-mint-cup",
         label: "mint. Matcha Cutout",
         type: "image",
-        x: 378,
-        y: 372,
-        width: 224,
+        x: 356,
+        y: 362,
+        width: 274,
         rotation: 6,
         zIndex: 32,
         opacity: 1,
