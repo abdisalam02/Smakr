@@ -8,6 +8,7 @@ import { SmakrMascotRig } from "@/components/studio/SmakrMascotRig";
 import { OFFICIAL_SMAKR_MASCOT_CONFIG } from "@/lib/officialSmakrMascot";
 import { VinterlandCravingsSlideCanvas } from "@/components/studio/VinterlandCravingsSlideCanvas";
 import { CocoaOsloSlideCanvas } from "@/components/studio/CocoaOsloSlideCanvas";
+import { FoodDropSlideCanvas } from "@/components/studio/FoodDropSlideCanvas";
 import {
   BISCOFF_FONT_VARIANTS,
   BiscoffOsloSlideCanvas,
@@ -19,7 +20,7 @@ import {
   type BiscoffMapStyleMode,
 } from "@/components/studio/BiscoffOsloSlideCanvas";
 
-export type StoryPresetId = "cocoa-oslo" | "biscoff-oslo" | "vinterland-cravings" | "how-smakr-works" | "oslo-snowfall-bowls" | "oslo-popup-radar";
+export type StoryPresetId = "food-drop-dec11" | "cocoa-oslo" | "biscoff-oslo" | "vinterland-cravings" | "how-smakr-works" | "oslo-snowfall-bowls" | "oslo-popup-radar";
 export type StoryAspectId = "1:1" | "4:5" | "3:4" | "9:16";
 
 function getStoryNativeHeight(aspect: StoryAspectId): number {
@@ -30,6 +31,7 @@ function getStoryNativeHeight(aspect: StoryAspectId): number {
 }
 
 const STORY_PRESET_LABELS: Record<StoryPresetId, string> = {
+  "food-drop-dec11": "🚨 Oslo Food Radar · Dec 11–20 — 2 Slides",
   "cocoa-oslo": "☕ Oslo Hot Cocoa Guide — 5 Slides",
   "biscoff-oslo": "🍪 Oslo Biscoff Guide — 3 Slides",
   "vinterland-cravings": "🎄 Jul i Vinterland Cravings — 3 Slides",
@@ -349,6 +351,11 @@ const BISCOFF_SLIDE_META: SlideMetaEntry[] = [
   { num: 1, pillLabel: "01 · BISCOFF DRIP INTRO", fileSlug: "smakr_biscoff_slide_01" },
   { num: 2, pillLabel: "02 · COOKIES, AÇAÍ & MATCHA", fileSlug: "smakr_biscoff_slide_02" },
   { num: 3, pillLabel: "03 · WAFFLES & CHEESECAKE", fileSlug: "smakr_biscoff_slide_03" },
+];
+
+const FOOD_DROP_SLIDE_META: SlideMetaEntry[] = [
+  { num: 1, pillLabel: "01 · OSLO FOOD DROP COVER", fileSlug: "smakr_food_drop_dec11_s1" },
+  { num: 2, pillLabel: "02 · POP-UPS MAP + MJØL BAKERI", fileSlug: "smakr_food_drop_dec11_s2" },
 ];
 
 const COCOA_SLIDE_META: SlideMetaEntry[] = [
@@ -4553,7 +4560,7 @@ function StorySlideCanvas({
 }
 
 export function CarouselStoryDeck() {
-  const [presetId, setPresetId] = useState<StoryPresetId>("cocoa-oslo");
+  const [presetId, setPresetId] = useState<StoryPresetId>("food-drop-dec11");
   const [aspect, setAspect] = useState<StoryAspectId>("4:5");
   const [biscoffFont, setBiscoffFont] = useState<BiscoffFontVariantId>("pally");
   const [biscoffDeclutter, setBiscoffDeclutter] = useState<BiscoffDeclutterOptions>(
@@ -4565,7 +4572,9 @@ export function CarouselStoryDeck() {
   const slideRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const activeSlides =
-    presetId === "cocoa-oslo"
+    presetId === "food-drop-dec11"
+      ? FOOD_DROP_SLIDE_META
+      : presetId === "cocoa-oslo"
       ? COCOA_SLIDE_META
       : presetId === "biscoff-oslo"
         ? BISCOFF_SLIDE_META
@@ -4602,7 +4611,9 @@ export function CarouselStoryDeck() {
   };
 
   const renderSlideCanvas = (slideNum: 1 | 2 | 3 | 4 | 5) =>
-    presetId === "cocoa-oslo" ? (
+    presetId === "food-drop-dec11" ? (
+      <FoodDropSlideCanvas slideNum={slideNum === 2 ? 2 : 1} aspect={aspect} />
+    ) : presetId === "cocoa-oslo" ? (
       <CocoaOsloSlideCanvas
         slideNum={slideNum}
         aspect={aspect}
@@ -4760,6 +4771,19 @@ export function CarouselStoryDeck() {
           >
             <Coffee className="w-3.5 h-3.5" />
             <span>Preset 6: {STORY_PRESET_LABELS["cocoa-oslo"]}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectPreset("food-drop-dec11")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              presetId === "food-drop-dec11"
+                ? "bg-[#e84a27] text-white shadow-sm"
+                : "bg-white/5 text-zinc-300 hover:bg-white/10"
+            }`}
+          >
+            <Ticket className="w-3.5 h-3.5" />
+            <span>Preset 7: {STORY_PRESET_LABELS["food-drop-dec11"]}</span>
           </button>
         </div>
 

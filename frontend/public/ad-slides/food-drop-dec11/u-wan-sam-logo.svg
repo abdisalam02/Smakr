@@ -1,0 +1,15 @@
+<svg viewBox="0 0 425 76" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <g transform="translate(2, 1)">
+    <path d="M 10 14 Q 24 6, 38 14" stroke="#3A1F16" stroke-width="4.4" stroke-linecap="round" />
+    <ellipse cx="24" cy="34" rx="15" ry="16" fill="#FFFFFF" stroke="#3A1F16" stroke-width="4.4" />
+    <path d="M 9 30 Q 24 27, 39 30" stroke="#3A1F16" stroke-width="3.6" stroke-linecap="round" />
+    <circle cx="29" cy="38" r="7.5" fill="#3A1F16" />
+    <path d="M 50 14 Q 64 6, 78 14" stroke="#3A1F16" stroke-width="4.4" stroke-linecap="round" />
+    <ellipse cx="64" cy="34" rx="15" ry="16" fill="#FFFFFF" stroke="#3A1F16" stroke-width="4.4" />
+    <path d="M 49 30 Q 64 27, 79 30" stroke="#3A1F16" stroke-width="3.6" stroke-linecap="round" />
+    <circle cx="59" cy="38" r="7.5" fill="#3A1F16" />
+    <ellipse cx="44" cy="52" rx="5.5" ry="4" fill="#FFFFFF" stroke="#3A1F16" stroke-width="3.6" />
+    <path d="M 24 63 Q 44 70, 62 61" stroke="#3A1F16" stroke-width="4.2" stroke-linecap="round" />
+  </g>
+  <text x="102" y="51" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="38" letter-spacing="-0.5" fill="#3A1F16">U WAN&apos; SAM?</text>
+</svg>

@@ -1,0 +1,81 @@
+<svg viewBox="0 0 420 460" xmlns="http://www.w3.org/2000/svg">
+  <!-- Warm Paper December 2026 Calendar Card (fills top-right column cleanly) -->
+  <rect x="8" y="18" width="404" height="434" rx="26" fill="#FFFDF8" stroke="#2B1810" stroke-width="3.2" />
+  <!-- Binding rings -->
+  <line x1="92" y1="6" x2="92" y2="32" stroke="#2B1810" stroke-width="6" stroke-linecap="round" />
+  <line x1="210" y1="6" x2="210" y2="32" stroke="#2B1810" stroke-width="6" stroke-linecap="round" />
+  <line x1="328" y1="6" x2="328" y2="32" stroke="#2B1810" stroke-width="6" stroke-linecap="round" />
+
+  <!-- Top Paprika Month Banner -->
+  <path d="M 9.5 44 C 9.5 29, 20 19.5, 34 19.5 L 386 19.5 C 400 19.5, 410.5 29, 410.5 44 L 410.5 76 L 9.5 76 Z" fill="#E84A27" />
+  <text x="30" y="56" font-family="Trebuchet MS, sans-serif" font-size="24" font-weight="900" fill="#FFFDF8" letter-spacing="1.2">DECEMBER 2026</text>
+  <text x="390" y="55" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#FFE7DE" letter-spacing="0.8">OSLO DROPS</text>
+
+  <!-- Weekday Header Row (Mon - Sun) -->
+  <g font-family="Segoe UI, sans-serif" font-size="13" font-weight="800" text-anchor="middle" fill="#8A7668">
+    <text x="44" y="108">MO</text>
+    <text x="99" y="108">TU</text>
+    <text x="154" y="108">WE</text>
+    <text x="209" y="108">TH</text>
+    <text x="264" y="108">FR</text>
+    <text x="319" y="108" fill="#2F6A46">SA</text>
+    <text x="374" y="108" fill="#E84A27">SU</text>
+  </g>
+  <line x1="24" y1="120" x2="396" y2="120" stroke="#2B1810" stroke-opacity="0.14" stroke-width="1.5" />
+
+  <!-- Week 1: Dec 7 - 13 -->
+  <g font-family="Segoe UI, sans-serif" font-size="23" font-weight="700" text-anchor="middle">
+    <text x="44" y="162" fill="#A69486">7</text>
+    <text x="99" y="162" fill="#A69486">8</text>
+    <text x="154" y="162" fill="#A69486">9</text>
+    <text x="209" y="162" fill="#A69486">10</text>
+    <text x="264" y="162" font-weight="800" fill="#2B1810">11</text>
+    <text x="319" y="162" font-weight="900" fill="#2B1810">12</text>
+    <text x="374" y="162" font-weight="900" fill="#2B1810">13</text>
+  </g>
+
+  <!-- Week 2: Dec 14 - 20 -->
+  <g font-family="Segoe UI, sans-serif" font-size="23" font-weight="700" text-anchor="middle">
+    <text x="44" y="230" fill="#574C44">14</text>
+    <text x="99" y="230" fill="#574C44">15</text>
+    <text x="154" y="230" fill="#574C44">16</text>
+    <text x="209" y="230" fill="#574C44">17</text>
+    <text x="264" y="230" fill="#574C44">18</text>
+    <text x="319" y="230" font-weight="900" fill="#2B1810">19</text>
+    <text x="374" y="230" font-weight="900" fill="#2B1810">20</text>
+  </g>
+
+  <!-- Week 3: Dec 21 - 27 -->
+  <g font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" text-anchor="middle">
+    <text x="44" y="298" fill="#8A7668">21</text>
+    <text x="99" y="298" fill="#8A7668">22</text>
+    <text x="154" y="298" fill="#8A7668">23</text>
+    <text x="209" y="298" fill="#8A7668">24</text>
+    <text x="264" y="298" fill="#A69486">25</text>
+    <text x="319" y="298" fill="#A69486">26</text>
+    <text x="374" y="298" fill="#A69486">27</text>
+  </g>
+  <text x="209" y="317" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="800" fill="#B0624A">JUL</text>
+
+  <!-- Open hand-drawn scribbled marker circle around DEC 12-13 (mint. ON WHEELS - Matcha Green, ends do NOT meet) -->
+  <path d="M 386 132 C 344 124, 294 129, 287 151 C 280 173, 304 185, 348 184 C 392 183, 405 164, 396 146 C 392 138, 378 134, 362 136" fill="none" stroke="#2F6A46" stroke-width="4.2" stroke-linecap="round" />
+
+  <!-- Open hand-drawn scribbled marker circle around DEC 13 (U WAN' SAM? - Burnt Paprika, ends do NOT meet) -->
+  <path d="M 392 138 C 378 128, 353 132, 348 151 C 343 169, 359 182, 378 180 C 396 178, 404 161, 397 145" fill="none" stroke="#E84A27" stroke-width="4.6" stroke-linecap="round" />
+
+  <!-- Open hand-drawn scribbled marker circle around DEC 19-20 (mint. ON WHEELS - Matcha Green, ends do NOT meet) -->
+  <path d="M 384 200 C 342 192, 292 198, 287 220 C 282 241, 306 253, 350 252 C 392 251, 404 232, 395 214 C 391 206, 376 203, 360 205" fill="none" stroke="#2F6A46" stroke-width="4.2" stroke-linecap="round" />
+
+  <!-- Bottom Legend Section -->
+  <line x1="24" y1="338" x2="396" y2="338" stroke="#2B1810" stroke-opacity="0.14" stroke-width="1.5" />
+
+  <!-- Key 1: U WAN' SAM? -->
+  <circle cx="38" cy="368" r="8" fill="none" stroke="#E84A27" stroke-width="3.6" />
+  <text x="56" y="373" font-family="Segoe UI, sans-serif" font-size="14.5" font-weight="800" fill="#E84A27">DEC 13 · U WAN&apos; SAM? (Last pop-up)</text>
+
+  <!-- Key 2: mint. ON WHEELS -->
+  <circle cx="38" cy="404" r="8" fill="none" stroke="#2F6A46" stroke-width="3.6" />
+  <text x="56" y="409" font-family="Segoe UI, sans-serif" font-size="14.5" font-weight="800" fill="#2F6A46">DEC 12–13 &amp; 19–20 · mint. ON WHEELS</text>
+
+  <text x="56" y="431" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#574C44">Every Sat &amp; Sun until Christmas</text>
+</svg>
