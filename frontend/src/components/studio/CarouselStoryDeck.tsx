@@ -20,7 +20,7 @@ import {
   type BiscoffMapStyleMode,
 } from "@/components/studio/BiscoffOsloSlideCanvas";
 
-export type StoryPresetId = "food-drop-dec11" | "cocoa-oslo" | "biscoff-oslo" | "vinterland-cravings" | "how-smakr-works" | "oslo-snowfall-bowls" | "oslo-popup-radar";
+export type StoryPresetId = "winter-food-walk" | "food-drop-dec11" | "cocoa-oslo" | "biscoff-oslo" | "vinterland-cravings" | "how-smakr-works" | "oslo-snowfall-bowls" | "oslo-popup-radar";
 export type StoryAspectId = "1:1" | "4:5" | "3:4" | "9:16";
 
 function getStoryNativeHeight(aspect: StoryAspectId): number {
@@ -31,6 +31,7 @@ function getStoryNativeHeight(aspect: StoryAspectId): number {
 }
 
 const STORY_PRESET_LABELS: Record<StoryPresetId, string> = {
+  "winter-food-walk": "❄️ Oslo Winter Food Walk — 5 Slides",
   "food-drop-dec11": "🚨 Oslo Food Radar · Dec 11–20 — 2 Slides",
   "cocoa-oslo": "☕ Oslo Hot Cocoa Guide — 5 Slides",
   "biscoff-oslo": "🍪 Oslo Biscoff Guide — 3 Slides",
@@ -357,6 +358,22 @@ const FOOD_DROP_SLIDE_META: SlideMetaEntry[] = [
   { num: 1, pillLabel: "01 · OSLO FOOD DROP COVER", fileSlug: "smakr_food_drop_dec11_s1" },
   { num: 2, pillLabel: "02 · POP-UPS MAP + MJØL BAKERI", fileSlug: "smakr_food_drop_dec11_s2" },
 ];
+
+const WINTER_WALK_SLIDE_META: SlideMetaEntry[] = [
+  { num: 1, pillLabel: "01 · WINTER FOOD WALK COVER", fileSlug: "smakr_winter_walk_slide_01_cover" },
+  { num: 2, pillLabel: "02 · FREIA BUTIKKEN", fileSlug: "smakr_winter_walk_slide_02_freia" },
+  { num: 3, pillLabel: "03 · TONIOS CHURROS", fileSlug: "smakr_winter_walk_slide_03_tonios" },
+  { num: 4, pillLabel: "04 · GRØD GRÜNERLØKKA", fileSlug: "smakr_winter_walk_slide_04_grod" },
+  { num: 5, pillLabel: "05 · HARALDS VAFFEL", fileSlug: "smakr_winter_walk_slide_05_haralds" },
+];
+
+const WINTER_WALK_IMAGE_PATHS: Record<1 | 2 | 3 | 4 | 5, string> = {
+  1: "/ad-slides/winter-walk/slide-01-cover.png",
+  2: "/ad-slides/winter-walk/slide-02-freia.png",
+  3: "/ad-slides/winter-walk/slide-03-tonios.png",
+  4: "/ad-slides/winter-walk/slide-04-grod.png",
+  5: "/ad-slides/winter-walk/slide-05-haralds.png",
+};
 
 const COCOA_SLIDE_META: SlideMetaEntry[] = [
   { num: 1, pillLabel: "01 · HOT COCOA WALL COVER", fileSlug: "smakr_cocoa_slide_01_cover" },
@@ -4560,8 +4577,8 @@ function StorySlideCanvas({
 }
 
 export function CarouselStoryDeck() {
-  const [presetId, setPresetId] = useState<StoryPresetId>("food-drop-dec11");
-  const [aspect, setAspect] = useState<StoryAspectId>("4:5");
+  const [presetId, setPresetId] = useState<StoryPresetId>("winter-food-walk");
+  const [aspect, setAspect] = useState<StoryAspectId>("3:4");
   const [biscoffFont, setBiscoffFont] = useState<BiscoffFontVariantId>("pally");
   const [biscoffDeclutter, setBiscoffDeclutter] = useState<BiscoffDeclutterOptions>(
     DEFAULT_BISCOFF_DECLUTTER
@@ -4572,19 +4589,21 @@ export function CarouselStoryDeck() {
   const slideRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const activeSlides =
-    presetId === "food-drop-dec11"
-      ? FOOD_DROP_SLIDE_META
-      : presetId === "cocoa-oslo"
-      ? COCOA_SLIDE_META
-      : presetId === "biscoff-oslo"
-        ? BISCOFF_SLIDE_META
-        : presetId === "vinterland-cravings"
-          ? VINTERLAND_SLIDE_META
-          : presetId === "oslo-snowfall-bowls"
-            ? SNOWFALL_SLIDE_META
-            : presetId === "oslo-popup-radar"
-              ? POPUP_SLIDE_META
-              : SLIDE_META;
+    presetId === "winter-food-walk"
+      ? WINTER_WALK_SLIDE_META
+      : presetId === "food-drop-dec11"
+        ? FOOD_DROP_SLIDE_META
+        : presetId === "cocoa-oslo"
+          ? COCOA_SLIDE_META
+          : presetId === "biscoff-oslo"
+            ? BISCOFF_SLIDE_META
+            : presetId === "vinterland-cravings"
+              ? VINTERLAND_SLIDE_META
+              : presetId === "oslo-snowfall-bowls"
+                ? SNOWFALL_SLIDE_META
+                : presetId === "oslo-popup-radar"
+                  ? POPUP_SLIDE_META
+                  : SLIDE_META;
   const activePresetLabel = STORY_PRESET_LABELS[presetId];
   const is916 = aspect === "9:16";
   const is11 = aspect === "1:1";
@@ -4607,11 +4626,25 @@ export function CarouselStoryDeck() {
 
   const selectPreset = (nextId: StoryPresetId) => {
     setPresetId(nextId);
+    if (nextId === "winter-food-walk") {
+      setAspect("3:4");
+    }
     setFocusedSlide(null);
   };
 
   const renderSlideCanvas = (slideNum: 1 | 2 | 3 | 4 | 5) =>
-    presetId === "food-drop-dec11" ? (
+    presetId === "winter-food-walk" ? (
+      <div
+        className="w-[1080px] bg-[#FCF8EC] overflow-hidden"
+        style={{ height: nativeH }}
+      >
+        <img
+          src={WINTER_WALK_IMAGE_PATHS[slideNum]}
+          alt={WINTER_WALK_SLIDE_META[slideNum - 1]?.pillLabel || `Slide ${slideNum}`}
+          className="w-full h-full object-contain block select-none"
+        />
+      </div>
+    ) : presetId === "food-drop-dec11" ? (
       <FoodDropSlideCanvas slideNum={slideNum === 2 ? 2 : 1} aspect={aspect} />
     ) : presetId === "cocoa-oslo" ? (
       <CocoaOsloSlideCanvas
@@ -4638,10 +4671,25 @@ export function CarouselStoryDeck() {
 
   const exportSingleSlide = useCallback(
     async (slideNum: 1 | 2 | 3 | 4 | 5) => {
-      const node = slideRefs.current[slideNum];
-      if (!node) return;
       const meta = activeSlides.find((s) => s.num === slideNum);
       if (!meta) return;
+
+      // Serve pre-rendered 1536x2048 PNGs directly as lossless blobs for instant mobile saving
+      if (presetId === "winter-food-walk") {
+        const res = await fetch(WINTER_WALK_IMAGE_PATHS[slideNum]);
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = `${meta.fileSlug}.png`;
+        link.href = blobUrl;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        return;
+      }
+
+      const node = slideRefs.current[slideNum];
+      if (!node) return;
       const aspectSlug = aspect.replace(":", "_");
       const blob = await toBlob(node, {
         width: 1080,
@@ -4784,6 +4832,19 @@ export function CarouselStoryDeck() {
           >
             <Ticket className="w-3.5 h-3.5" />
             <span>Preset 7: {STORY_PRESET_LABELS["food-drop-dec11"]}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectPreset("winter-food-walk")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              presetId === "winter-food-walk"
+                ? "bg-[#e84a27] text-white shadow-sm"
+                : "bg-white/5 text-zinc-300 hover:bg-white/10"
+            }`}
+          >
+            <Snowflake className="w-3.5 h-3.5" />
+            <span>Preset 8: {STORY_PRESET_LABELS["winter-food-walk"]}</span>
           </button>
         </div>
 

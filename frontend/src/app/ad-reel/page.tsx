@@ -2409,12 +2409,20 @@ export default function AdReelStagePage() {
           <nav aria-label="Ad Studio Sections" className="flex flex-col gap-3">
             {[
               {
+                id: "story_deck" as const,
+                badge: "NEW · 5 SLIDES · PNG",
+                title: "Story Deck Carousels",
+                desc: "Winter Food Walk (5), Oslo Food Radar (2), Hot Cocoa (5), and more — save full-res PNGs.",
+                Icon: Layers,
+                featured: true,
+              },
+              {
                 id: "chicken_reel" as const,
-                badge: "NEW · 20.4s TIKTOK SAFE",
+                badge: "20.4s TIKTOK SAFE",
                 title: "Oslo Fried Chicken — TikTok Reel",
                 desc: "Play, inspect TikTok mobile deadzones (9:16, 19.5:9, 20:9), & download MP4.",
                 Icon: Flame,
-                featured: true,
+                featured: false,
               },
               {
                 id: "poster_lab" as const,
@@ -2422,14 +2430,6 @@ export default function AdReelStagePage() {
                 title: "Oslo Bánh Mì — Poster Lab",
                 desc: "Slide 1 & Slide 2 Map posters. View, tweak, and save @3x PNGs to Photos.",
                 Icon: Move,
-                featured: false,
-              },
-              {
-                id: "story_deck" as const,
-                badge: "3 DECKS · @3x PNG",
-                title: "Story Deck Carousels",
-                desc: "How Smakr Works (5), Early Snow Bowls (2), and Oslo Pop-Up Radar (4).",
-                Icon: Layers,
                 featured: false,
               },
               {
