@@ -11,6 +11,7 @@ import {
   Sparkles,
   ChevronDown,
   Palette,
+  Radar,
 } from "lucide-react";
 import { useCityPulseStore } from "@/store/useCityPulseStore";
 import type { UserProfile } from "@/types";
@@ -205,6 +206,16 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
                         >
                           <ShieldCheck className="w-3.5 h-3.5 text-[#e84a27]" />
                           <span>Control Center</span>
+                        </Link>
+
+                        <Link
+                          href="/admin/automations"
+                          role="menuitem"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                        >
+                          <Radar className="w-3.5 h-3.5 text-[#e84a27]" />
+                          <span>Automations Hub</span>
                         </Link>
 
                         <Link

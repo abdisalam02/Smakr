@@ -70,6 +70,11 @@ const requiredTables = [
   'beta_feedback',
   'post_likes',
   'post_saves',
+  'scout_candidates',
+  'ad_pitch_suggestions',
+  'ad_pitches',
+  'automation_runs',
+  'editorial_shelves',
 ];
 
 for (const table of requiredTables) {

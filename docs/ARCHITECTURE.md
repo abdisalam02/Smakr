@@ -42,6 +42,7 @@
 |---|---|
 | `/` (feed + map) | `frontend/src/app/page.tsx` → `frontend/src/components/home/HomeView.tsx` |
 | `/admin` | `frontend/src/app/admin/page.tsx` |
+| `/admin/automations` | `frontend/src/app/admin/automations/page.tsx` → `frontend/src/components/admin/automations/AutomationsHubClient.tsx` |
 | `/partner` (studio) | `frontend/src/app/partner/page.tsx` → `frontend/src/components/partner/SmakrCardStudio.tsx` |
 | `/kitchen/[token]` | `frontend/src/app/kitchen/[token]/page.tsx` |
 | `/mascot-studio` | `frontend/src/app/mascot-studio/page.tsx` |
