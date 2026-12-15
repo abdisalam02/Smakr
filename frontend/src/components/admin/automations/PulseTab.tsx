@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { Activity, AlertTriangle, CheckCircle2, Clock } from "lucide-react";
+import React, { useState } from "react";
+import { Activity, AlertTriangle, CheckCircle2, ChevronDown, Clock } from "lucide-react";
 import type { AutomationRun, CoverageArea, HealthSummary } from "./types";
 
 interface PulseTabProps {
@@ -11,8 +11,10 @@ interface PulseTabProps {
 }
 
 export function PulseTab({ coverage, health, runs }: PulseTabProps) {
+  const [showRuns, setShowRuns] = useState(false);
   const maxCount = Math.max(1, ...coverage.map((c) => c.count));
   const gapAreas = coverage.filter((c) => c.isGap);
+  const latestRun = runs[0] || null;
 
   return (
     <div className="space-y-6">
@@ -121,58 +123,82 @@ export function PulseTab({ coverage, health, runs }: PulseTabProps) {
       </section>
 
       <section className="rounded-[26px] bg-[#FAF7F2] border border-black/[0.08] p-5 sm:p-6">
-        <div className="pb-4 border-b border-black/[0.08]">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e84a27]">
-            Worker Log
-          </p>
-          <h2 className="text-lg font-extrabold tracking-tight text-[#2B1810]">
-            Recent automation runs
-          </h2>
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowRuns((v) => !v)}
+          aria-expanded={showRuns}
+          className="w-full flex items-center justify-between gap-3 text-left"
+        >
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e84a27]">
+              Worker Log
+            </p>
+            <h2 className="text-lg font-extrabold tracking-tight text-[#2B1810]">
+              Recent automation runs ({runs.length})
+            </h2>
+            {!showRuns && latestRun && (
+              <p className="mt-1 truncate text-xs font-medium text-[#6E5C52]">
+                Latest: {latestRun.job_name} ·{" "}
+                {new Date(latestRun.started_at).toLocaleString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+            )}
+          </div>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#FFFCF6] border border-black/[0.08] text-[#2B1810]">
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${showRuns ? "rotate-180" : ""}`}
+            />
+          </span>
+        </button>
 
-        {runs.length === 0 ? (
-          <p className="mt-4 text-sm text-[#6E5C52]">
-            No automation runs logged yet. Runs appear here as scheduled jobs report in.
-          </p>
-        ) : (
-          <ul className="mt-4 divide-y divide-black/[0.06]">
-            {runs.map((run) => (
-              <li
-                key={run.id}
-                className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-start justify-between gap-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    {run.status === "ok" ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                    ) : run.status === "running" ? (
-                      <Clock className="w-4 h-4 text-[#e84a27] shrink-0" />
-                    ) : (
-                      <AlertTriangle className="w-4 h-4 text-[#e84a27] shrink-0" />
+        {showRuns &&
+          (runs.length === 0 ? (
+            <p className="mt-4 pt-4 border-t border-black/[0.08] text-sm text-[#6E5C52]">
+              No automation runs logged yet. Runs appear here as scheduled jobs report in.
+            </p>
+          ) : (
+            <ul className="mt-4 pt-4 border-t border-black/[0.08] divide-y divide-black/[0.06]">
+              {runs.map((run) => (
+                <li
+                  key={run.id}
+                  className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-start justify-between gap-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      {run.status === "ok" ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                      ) : run.status === "running" ? (
+                        <Clock className="w-4 h-4 text-[#e84a27] shrink-0" />
+                      ) : (
+                        <AlertTriangle className="w-4 h-4 text-[#e84a27] shrink-0" />
+                      )}
+                      <span className="text-sm font-bold text-[#2B1810] truncate">
+                        {run.job_name}
+                      </span>
+                      <span className="rounded-full bg-[#EFE7D8] px-2.5 py-0.5 text-[11px] font-semibold text-[#2B1810]">
+                        {run.items_found} found / {run.items_written} written
+                      </span>
+                    </div>
+                    {run.summary && (
+                      <p className="mt-1 text-xs text-[#6E5C52] pl-6">{run.summary}</p>
                     )}
-                    <span className="text-sm font-bold text-[#2B1810] truncate">
-                      {run.job_name}
-                    </span>
-                    <span className="rounded-full bg-[#EFE7D8] px-2.5 py-0.5 text-[11px] font-semibold text-[#2B1810]">
-                      {run.items_found} found / {run.items_written} written
-                    </span>
                   </div>
-                  {run.summary && (
-                    <p className="mt-1 text-xs text-[#6E5C52] pl-6">{run.summary}</p>
-                  )}
-                </div>
-                <time className="text-[11px] font-medium text-[#6E5C52] pl-6 sm:pl-0">
-                  {new Date(run.started_at).toLocaleString("en-GB", {
-                    day: "2-digit",
-                    month: "short",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </time>
-              </li>
-            ))}
-          </ul>
-        )}
+                  <time className="text-[11px] font-medium text-[#6E5C52] pl-6 sm:pl-0">
+                    {new Date(run.started_at).toLocaleString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          ))}
       </section>
     </div>
   );

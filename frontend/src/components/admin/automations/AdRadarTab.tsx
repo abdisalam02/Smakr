@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Archive,
   Bookmark,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Megaphone,
   Plus,
+  RotateCcw,
   Send,
   Sparkles,
   X,
@@ -41,6 +44,15 @@ export function AdRadarTab({
   const [submitting, setSubmitting] = useState(false);
   const [showArchive, setShowArchive] = useState(false);
   const [stagingKey, setStagingKey] = useState<string | null>(null);
+  const [confirmArchiveId, setConfirmArchiveId] = useState<string | null>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  function scrollCarousel(dir: -1 | 1) {
+    const el = carouselRef.current;
+    if (!el) return;
+    const step = Math.min(460, Math.round(el.clientWidth * 0.85));
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  }
 
   const queuedSuggestions = suggestions.filter((s) => s.status === "queued");
   const pastSuggestions = suggestions.filter((s) => s.status !== "queued");
@@ -177,14 +189,36 @@ export function AdRadarTab({
                   </div>
                   {s.notes && <p className="mt-1 text-xs text-[#6E5C52]">{s.notes}</p>}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onUpdateSuggestion(s.id, "archived")}
-                  className="inline-flex items-center gap-1 rounded-full border border-black/[0.1] px-3 py-1 text-[11px] font-bold text-[#6E5C52] hover:text-[#2B1810]"
-                >
-                  <Archive className="w-3 h-3" />
-                  <span>Archive</span>
-                </button>
+                {confirmArchiveId === s.id ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmArchiveId(null);
+                        void onUpdateSuggestion(s.id, "archived");
+                      }}
+                      className="rounded-full bg-[#e84a27] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#d23f1e]"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmArchiveId(null)}
+                      className="rounded-full bg-[#FAF7F2] border border-black/[0.1] px-3 py-1 text-[11px] font-bold text-[#6E5C52] hover:text-[#2B1810]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmArchiveId(s.id)}
+                    className="inline-flex items-center gap-1 rounded-full border border-black/[0.1] px-3 py-1 text-[11px] font-bold text-[#6E5C52] hover:text-[#2B1810]"
+                  >
+                    <Archive className="w-3 h-3" />
+                    <span>Archive</span>
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -192,7 +226,7 @@ export function AdRadarTab({
       </section>
 
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e84a27]">
               Ad Inbox
@@ -201,6 +235,29 @@ export function AdRadarTab({
               Latest Carousel &amp; Reel Pitches ({activePitches.length})
             </h2>
           </div>
+          {activePitches.length > 1 && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-[#6E5C52]">
+                Swipe to compare options
+              </span>
+              <button
+                type="button"
+                aria-label="Scroll pitches left"
+                onClick={() => scrollCarousel(-1)}
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#FAF7F2] border border-black/[0.08] text-[#2B1810] hover:border-[#e84a27] hover:text-[#e84a27]"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll pitches right"
+                onClick={() => scrollCarousel(1)}
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#FAF7F2] border border-black/[0.08] text-[#2B1810] hover:border-[#e84a27] hover:text-[#e84a27]"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
 
         {activePitches.length === 0 ? (
@@ -212,11 +269,14 @@ export function AdRadarTab({
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div
+            ref={carouselRef}
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 -mx-1 px-1 no-scrollbar"
+          >
             {activePitches.map((pitch) => (
               <article
                 key={pitch.id}
-                className="rounded-[26px] bg-[#FAF7F2] border border-black/[0.08] p-5 sm:p-6 space-y-4"
+                className="w-[88vw] max-w-[440px] sm:w-[440px] shrink-0 snap-start rounded-[26px] bg-[#FAF7F2] border border-black/[0.08] p-5 sm:p-6 flex flex-col justify-between gap-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
@@ -377,9 +437,21 @@ export function AdRadarTab({
                   className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#FFFCF6] border border-black/[0.06] px-3.5 py-2.5"
                 >
                   <span className="font-semibold text-[#2B1810]">Suggestion: {s.topic}</span>
-                  <span className="rounded-full bg-[#EFE7D8] px-2.5 py-0.5 text-[11px] font-semibold text-[#6E5C52]">
-                    {s.status}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-[#EFE7D8] px-2.5 py-0.5 text-[11px] font-semibold text-[#6E5C52]">
+                      {s.status}
+                    </span>
+                    {s.status === "archived" && (
+                      <button
+                        type="button"
+                        onClick={() => onUpdateSuggestion(s.id, "queued")}
+                        className="inline-flex items-center gap-1 rounded-full border border-black/[0.1] bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-bold text-[#2B1810] hover:border-[#e84a27] hover:text-[#e84a27]"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Restore</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
               {archivedPitches.map((p) => (

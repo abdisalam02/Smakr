@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, ExternalLink, MapPin, RotateCcw, Sparkles, X } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  MapPin,
+  RotateCcw,
+  Sparkles,
+  X,
+} from "lucide-react";
 import type { ScoutCandidate } from "./types";
 
 interface ScoutTabProps {
@@ -23,6 +32,7 @@ export function ScoutTab({ candidates, onUpdateCandidate }: ScoutTabProps) {
   const [filter, setFilter] = useState<ScoutCandidate["status"]>("pending");
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [photoIndex, setPhotoIndex] = useState<Record<string, number>>({});
 
   const visible = candidates.filter((c) => c.status === filter);
 
@@ -83,7 +93,11 @@ export function ScoutTab({ candidates, onUpdateCandidate }: ScoutTabProps) {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {visible.map((item) => {
-            const cover = Array.isArray(item.photo_urls) ? item.photo_urls[0] : null;
+            const photos = Array.isArray(item.photo_urls)
+              ? item.photo_urls.filter(Boolean).slice(0, 4)
+              : [];
+            const activePhotoIdx = Math.min(photoIndex[item.id] || 0, Math.max(0, photos.length - 1));
+            const cover = photos[activePhotoIdx] || null;
             const noteValue = notes[item.id] ?? item.reviewer_note ?? "";
             const isBusy = busyId === item.id;
             const links = [
@@ -101,13 +115,73 @@ export function ScoutTab({ candidates, onUpdateCandidate }: ScoutTabProps) {
                 className="rounded-[26px] bg-[#FAF7F2] border border-black/[0.08] overflow-hidden flex flex-col"
               >
                 {cover && (
-                  <div className="h-44 w-full bg-[#EFE7D8] overflow-hidden">
-                    <img
-                      src={cover}
-                      alt={item.name}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
+                  <div className="bg-[#EFE7D8]">
+                    <div className="relative h-48 w-full overflow-hidden">
+                      <img
+                        src={cover}
+                        alt={item.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                      {photos.length > 1 && (
+                        <>
+                          <span className="absolute top-3 right-3 rounded-full bg-[#2B1810]/80 px-2.5 py-0.5 text-[10px] font-bold text-[#FAF7F2]">
+                            {activePhotoIdx + 1} / {photos.length}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label="Previous spot photo"
+                            onClick={() =>
+                              setPhotoIndex((prev) => ({
+                                ...prev,
+                                [item.id]: (activePhotoIdx - 1 + photos.length) % photos.length,
+                              }))
+                            }
+                            className="absolute left-2.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full bg-[#FAF7F2]/90 border border-black/[0.08] text-[#2B1810] hover:bg-white"
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Next spot photo"
+                            onClick={() =>
+                              setPhotoIndex((prev) => ({
+                                ...prev,
+                                [item.id]: (activePhotoIdx + 1) % photos.length,
+                              }))
+                            }
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full bg-[#FAF7F2]/90 border border-black/[0.08] text-[#2B1810] hover:bg-white"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    {photos.length > 1 && (
+                      <div className="grid grid-cols-4 gap-1.5 p-2 bg-[#F7F2E8] border-b border-black/[0.06]">
+                        {photos.map((url, idx) => (
+                          <button
+                            key={`${item.id}-thumb-${idx}`}
+                            type="button"
+                            onClick={() =>
+                              setPhotoIndex((prev) => ({ ...prev, [item.id]: idx }))
+                            }
+                            className={`h-14 w-full overflow-hidden rounded-xl border-2 transition-all ${
+                              idx === activePhotoIdx
+                                ? "border-[#e84a27]"
+                                : "border-transparent opacity-75 hover:opacity-100"
+                            }`}
+                          >
+                            <img
+                              src={url}
+                              alt={`${item.name} view ${idx + 1}`}
+                              className="h-full w-full object-cover"
+                              loading="lazy"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 

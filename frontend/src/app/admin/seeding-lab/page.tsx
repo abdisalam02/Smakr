@@ -66,6 +66,16 @@ export default function SeedingLabPage() {
   const [search, setSearch] = useState("");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [notification, setNotification] = useState<Notification>(null);
+  const [backHref, setBackHref] = useState("/admin");
+  const [backTitle, setBackTitle] = useState("Back to Control Center");
+
+  useEffect(() => {
+    const from = new URLSearchParams(window.location.search).get("from");
+    if (from === "automations") {
+      setBackHref("/admin/automations");
+      setBackTitle("Back to Automations Hub");
+    }
+  }, []);
 
   // Load staged candidates from API
   const loadCandidates = async () => {
@@ -380,9 +390,9 @@ export default function SeedingLabPage() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Link
-              href="/admin"
+              href={backHref}
               className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#EAE5DC] bg-white text-zinc-600 shadow-xs transition-colors hover:border-[#DDD6C9] hover:text-[#181615] active:scale-95"
-              title="Back to Control Center"
+              title={backTitle}
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>

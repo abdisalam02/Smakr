@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Compass,
   FlaskConical,
+  Mail,
   Megaphone,
   RefreshCw,
   Wrench,
@@ -31,6 +32,7 @@ export function AutomationsHubClient() {
   const [data, setData] = useState<AutomationsDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [sendingDigest, setSendingDigest] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -210,6 +212,32 @@ export function AutomationsHubClient() {
     showToast(isActive ? "Editorial shelf activated" : "Editorial shelf paused");
   }
 
+  async function handleSendDigest() {
+    if (sendingDigest) return;
+    setSendingDigest(true);
+    try {
+      const res = await fetch("/api/admin/automations/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        sent?: boolean;
+        to?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        showToast(body.error || `Digest failed (${res.status})`);
+        return;
+      }
+      showToast(body.to ? `Digest sent to ${body.to}` : "Review digest sent");
+      await loadDashboard(true);
+    } catch {
+      showToast("Failed to send review digest");
+    } finally {
+      setSendingDigest(false);
+    }
+  }
+
   const pendingSpotsCount =
     data?.candidates.filter((c) => c.status === "pending").length || 0;
   const activePitchesCount =
@@ -218,49 +246,58 @@ export function AutomationsHubClient() {
     (data?.health.expiredPopups.length || 0) + (data?.health.pendingClaimsCount || 0);
 
   return (
-    <div className="min-h-dvh bg-[#F7F2E8] text-[#2B1810]">
-      <header className="sticky top-0 z-20 bg-[#F7F2E8]/95 border-b border-black/[0.08]">
-        <div className="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+    <div className="min-h-dvh w-full bg-[#F7F2E8] text-[#2B1810]">
+      {/* Soft fade mask behind the global floating header so scrolled content never collides with it */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[92px] bg-[#F7F2E8] [mask-image:linear-gradient(to_bottom,black_62%,transparent_100%)]" />
+
+      <main className="mx-auto w-full max-w-5xl px-4 sm:px-6 pt-[84px] sm:pt-24 pb-20 space-y-6">
+        <div className="flex flex-wrap items-start sm:items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] border border-black/[0.08] px-3 py-1.5 text-xs font-bold text-[#2B1810] hover:border-[#e84a27] hover:text-[#e84a27] transition-colors"
+              title="Back to Smakr"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FAF7F2] border border-black/[0.08] text-[#2B1810] transition-colors hover:border-[#e84a27] hover:text-[#e84a27]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <ArrowLeft className="h-4 w-4" />
             </Link>
             <div className="min-w-0">
-              <div className="flex items-baseline gap-2">
-                <span className="font-comico text-xl tracking-wide text-[#e84a27]">SMAKR</span>
-                <h1 className="text-base sm:text-lg font-extrabold text-[#2B1810] truncate">
-                  Automations Hub
-                </h1>
-              </div>
+              <h1 className="font-comico text-2xl sm:text-3xl leading-none tracking-wide text-[#2B1810]">
+                Automations Hub
+              </h1>
+              <p className="mt-1 truncate text-xs font-medium text-[#6E5C52]">
+                Oslo spot radar, ad pitches, and live upkeep
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/admin/seeding-lab"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] border border-black/[0.08] px-3.5 py-1.5 text-xs font-bold text-[#2B1810] hover:border-[#e84a27] hover:text-[#e84a27] transition-colors"
+              href="/admin/seeding-lab?from=automations"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] border border-black/[0.08] px-3.5 py-2 text-xs font-bold text-[#2B1810] hover:border-[#e84a27] hover:text-[#e84a27] transition-colors"
             >
               <FlaskConical className="w-3.5 h-3.5 text-[#e84a27]" />
               <span>Seeding Lab</span>
             </Link>
             <button
               type="button"
+              onClick={handleSendDigest}
+              disabled={sendingDigest}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] border border-black/[0.08] px-3.5 py-2 text-xs font-bold text-[#2B1810] hover:border-[#e84a27] hover:text-[#e84a27] disabled:opacity-50 transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#e84a27]" />
+              <span>{sendingDigest ? "Sending..." : "Send Digest"}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => loadDashboard(true)}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2B1810] px-3.5 py-1.5 text-xs font-bold text-[#FAF7F2] hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2B1810] px-3.5 py-2 text-xs font-bold text-[#FAF7F2] hover:opacity-90 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
               <span>Refresh</span>
             </button>
           </div>
         </div>
-      </header>
-
-      <main className="max-w-5xl mx-auto px-4 py-6 space-y-6">
         {toast && (
           <div className="rounded-full bg-[#2B1810] text-[#FAF7F2] px-4 py-2 text-xs font-bold inline-flex items-center gap-2">
             <span>{toast}</span>
