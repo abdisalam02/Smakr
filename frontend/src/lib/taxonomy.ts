@@ -153,7 +153,7 @@ export const FOOD_GROUPS: readonly FoodGroupDef[] = [
     label: "Brunch & Toast",
     shortLabel: "Brunch",
     heroIcon: "brunch",
-    childCategories: ["brunch", "avocado_toast", "eggs"],
+    childCategories: ["brunch", "avocado_toast", "eggs", "porridge", "grot", "risgrot"],
   },
 ] as const;
 
@@ -547,6 +547,15 @@ export function resolveVenueDisplayBadge(venue?: Partial<Venue> | null): VenueDi
   if (nameLower.includes("stykke")) {
     return { mainTag: "PIZZA", pinIcon: "pizza", filterTags: ["pizza", "roman_pizza", "slices"] };
   }
+  if (nameLower.includes("freia")) {
+    return { flag: "🇳🇴", mainTag: "HOT COCOA", pinIcon: "hot_cocoa", filterTags: ["cocoa", "hot_cocoa", "dessert", "cafe"] };
+  }
+  if (nameLower.includes("tonio")) {
+    return { mainTag: "CHURROS & WAFFLES", pinIcon: "tonios_truck", filterTags: ["food_truck", "belgian_waffle", "waffle", "dessert", "street_food"] };
+  }
+  if (nameLower.includes("grød") || nameLower.includes("grod")) {
+    return { flag: "🇩🇰", mainTag: "PORRIDGE & RISGRØT", pinIcon: "porridge", filterTags: ["porridge", "brunch", "waffle", "cafe"] };
+  }
   if (nameLower.includes("cocoa")) {
     return { mainTag: "COCOA BAR", pinIcon: "hot_cocoa", filterTags: ["dessert", "cocoa", "chocolate", "drinks"] };
   }
@@ -725,7 +734,10 @@ export function resolveDishIconKey(dishName?: string | null, dishCategory?: stri
     return "cookie";
   }
   if (name.includes("cocoa") || name.includes("chocolate") || name.includes("sjokolade")) {
-    return "dessert";
+    return "hot_cocoa";
+  }
+  if (name.includes("porridge") || name.includes("grøt") || name.includes("grot") || name.includes("risgrøt") || cat === "porridge") {
+    return "porridge";
   }
 
   // 2. Bakery items

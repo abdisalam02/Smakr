@@ -207,9 +207,14 @@ SMAKR_ICON_SVG_BODIES.basque_cheesecake = SMAKR_ICON_SVG_BODIES.cheesecake;
 SMAKR_ICON_SVG_BODIES.birria = SMAKR_ICON_SVG_BODIES.tacos;
 SMAKR_ICON_SVG_BODIES.taco = SMAKR_ICON_SVG_BODIES.tacos;
 SMAKR_ICON_SVG_BODIES.manakish = SMAKR_ICON_SVG_BODIES.naan;
-SMAKR_ICON_SVG_BODIES.cocoa = SMAKR_ICON_SVG_BODIES.coffee;
-SMAKR_ICON_SVG_BODIES.hot_chocolate = SMAKR_ICON_SVG_BODIES.coffee;
+SMAKR_ICON_SVG_BODIES.hot_cocoa = `<image href="/icons/food/hot_cocoa.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
+SMAKR_ICON_SVG_BODIES.cocoa = SMAKR_ICON_SVG_BODIES.hot_cocoa;
+SMAKR_ICON_SVG_BODIES.hot_chocolate = SMAKR_ICON_SVG_BODIES.hot_cocoa;
 SMAKR_ICON_SVG_BODIES.chai = SMAKR_ICON_SVG_BODIES.coffee;
+SMAKR_ICON_SVG_BODIES.tonios_truck = `<image href="/icons/food/tonios_truck.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
+SMAKR_ICON_SVG_BODIES.porridge = `<image href="/icons/food/porridge.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
+SMAKR_ICON_SVG_BODIES.grot = SMAKR_ICON_SVG_BODIES.porridge;
+SMAKR_ICON_SVG_BODIES.risgrot = SMAKR_ICON_SVG_BODIES.porridge;
 SMAKR_ICON_SVG_BODIES.viet_coffee = `<image href="/icons/food/viet_coffee.webp" x="-1" y="-1" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`;
 SMAKR_ICON_SVG_BODIES.egg_coffee = SMAKR_ICON_SVG_BODIES.viet_coffee;
 SMAKR_ICON_SVG_BODIES.vietnamese_coffee = SMAKR_ICON_SVG_BODIES.viet_coffee;
@@ -285,6 +290,11 @@ export const DISH_ICON_WEBP: Record<string, string> = {
   falafel: "/icons/food/falafel.webp",
   hot_cocoa: "/icons/food/hot_cocoa.webp",
   cocoa: "/icons/food/hot_cocoa.webp",
+  hot_chocolate: "/icons/food/hot_cocoa.webp",
+  tonios_truck: "/icons/food/tonios_truck.webp",
+  porridge: "/icons/food/porridge.webp",
+  grot: "/icons/food/porridge.webp",
+  risgrot: "/icons/food/porridge.webp",
   noodles: "/icons/food/noodles.webp",
   sushi: "/icons/food/sushi.webp",
   curry: "/icons/food/curry.webp",
@@ -348,6 +358,10 @@ export const CUSTOM_VECTOR_ICONS = new Set([
   "falafel",
   "hot_cocoa",
   "cocoa",
+  "tonios_truck",
+  "porridge",
+  "grot",
+  "risgrot",
   "sushi",
   "nordic_seafood",
   "curry",
