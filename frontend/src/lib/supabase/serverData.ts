@@ -198,3 +198,48 @@ export async function fetchCurrentUserServer(): Promise<UserProfile | null> {
     return null;
   }
 }
+
+export interface ActiveEditorialShelf {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  season_tag: string | null;
+  venue_ids: string[];
+  post_ids: string[];
+  sort_order: number;
+}
+
+const getCachedActiveEditorialShelves = unstable_cache(
+  async (): Promise<ActiveEditorialShelf[]> => {
+    const supabase = getServerClient();
+    if (!supabase) return [];
+    try {
+      const { data, error } = await supabase
+        .from("editorial_shelves")
+        .select("id, slug, title, subtitle, season_tag, venue_ids, post_ids, sort_order")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+      if (error || !Array.isArray(data)) return [];
+      return data.map((row) => ({
+        id: String(row.id),
+        slug: String(row.slug),
+        title: String(row.title),
+        subtitle: row.subtitle ? String(row.subtitle) : null,
+        season_tag: row.season_tag ? String(row.season_tag) : null,
+        venue_ids: Array.isArray(row.venue_ids) ? row.venue_ids.map(String) : [],
+        post_ids: Array.isArray(row.post_ids) ? row.post_ids.map(String) : [],
+        sort_order: typeof row.sort_order === "number" ? row.sort_order : 0,
+      }));
+    } catch {
+      return [];
+    }
+  },
+  ["editorial-shelves-server-v1"],
+  { revalidate: 60, tags: ["editorial_shelves"] }
+);
+
+/** Active editorial shelves for horizontal seasonal feed rails. */
+export async function fetchActiveEditorialShelvesServer(): Promise<ActiveEditorialShelf[]> {
+  return getCachedActiveEditorialShelves();
+}

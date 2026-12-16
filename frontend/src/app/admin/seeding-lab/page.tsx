@@ -43,7 +43,7 @@ const STATUS_PRIORITY: Record<string, number> = {
   rejected: 4,
 };
 
-type QueueSectionId = "needs_dishes" | "ready" | "complete" | "all";
+type QueueSectionId = "needs_dishes" | "ready" | "complete" | "all" | "automations";
 
 function countVerifiedDishes(spot: StagedCandidateSpot): number {
   return (spot.dish_highlights || []).filter(
@@ -62,7 +62,6 @@ export default function SeedingLabPage() {
   const [activeMode, setActiveMode] = useState<"regular" | "popup">("regular");
   const [activeQueue, setActiveQueue] = useState<QueueSectionId>("needs_dishes");
   const [activeFilter, setActiveFilter] = useState<string>("all");
-  const [showGuide, setShowGuide] = useState(true);
   const [search, setSearch] = useState("");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [notification, setNotification] = useState<Notification>(null);
@@ -70,10 +69,14 @@ export default function SeedingLabPage() {
   const [backTitle, setBackTitle] = useState("Back to Control Center");
 
   useEffect(() => {
-    const from = new URLSearchParams(window.location.search).get("from");
-    if (from === "automations") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("from") === "automations") {
       setBackHref("/admin/automations");
       setBackTitle("Back to Automations Hub");
+    }
+    if (params.get("queue") === "automations") {
+      setActiveMode("regular");
+      setActiveQueue("automations");
     }
   }, []);
 
@@ -300,6 +303,9 @@ export default function SeedingLabPage() {
       if (activeQueue === "complete") {
         return s.verification_status === "seeded" && verifiedCount >= 3 && !hasUnverified;
       }
+      if (activeQueue === "automations") {
+        return s.source === "automations" || Boolean(s.scout_candidate_id);
+      }
       return true;
     });
 
@@ -346,21 +352,9 @@ export default function SeedingLabPage() {
           (d) => !d.is_verified_food_photo || !d.dish_image || isDeliveryAppImageUrl(d.dish_image)
         )
     ).length;
-    const totalTargetDishes = activeRegular.length * 3;
-    const totalVerifiedDishes = activeRegular.reduce((acc, s) => acc + Math.min(3, countVerifiedDishes(s)), 0);
-    const totalUnverifiedDishes = activeRegular.reduce(
-      (acc, s) =>
-        acc +
-        (s.dish_highlights || []).filter(
-          (d) => !d.is_verified_food_photo || !d.dish_image || isDeliveryAppImageUrl(d.dish_image)
-        ).length,
-      0
-    );
-    const totalDeliveryDishes = activeRegular.reduce(
-      (acc, s) =>
-        acc + (s.dish_highlights || []).filter((d) => isDeliveryAppImageUrl(d.dish_image)).length,
-      0
-    );
+    const automationsSpots = currentModeCandidates.filter(
+      (s) => s.source === "automations" || Boolean(s.scout_candidate_id)
+    ).length;
     return {
       total,
       approved,
@@ -370,10 +364,7 @@ export default function SeedingLabPage() {
       pending,
       needsDishesSpots,
       completeSpots,
-      totalTargetDishes,
-      totalVerifiedDishes,
-      totalUnverifiedDishes,
-      totalDeliveryDishes,
+      automationsSpots,
     };
   }, [currentModeCandidates]);
 
@@ -442,106 +433,16 @@ export default function SeedingLabPage() {
           </div>
         </div>
 
-        {/* ── WORKFLOW GUIDE & 3-DISH COVERAGE SECTION ── */}
-        <section
-          aria-label="Seeding Lab Workflow and Coverage"
-          className="mt-5 rounded-2xl border border-[#EAE5DC] bg-[#FAF7F2] p-4 shadow-xs"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#E84A27]/12 text-[#E84A27]">
-                  <Layers className="h-3.5 w-3.5" />
-                </span>
-                <h2 className="text-sm font-extrabold text-[#181615]">
-                  {activeMode === "regular" ? "3-Dish Menu Coverage & Workflow" : "Pop-Up Radar Curation Guide"}
-                </h2>
-              </div>
-              {activeMode === "regular" ? (
-                <p className="mt-1 text-xs font-medium text-zinc-600">
-                  <strong className="text-[#181615] tabular-nums">
-                    {stats.totalVerifiedDishes}/{stats.totalTargetDishes}
-                  </strong>{" "}
-                  verified dishes across {stats.total - stats.rejected} regular spots
-                  {stats.totalUnverifiedDishes > 0
-                    ? ` · ${stats.totalUnverifiedDishes} dishes waiting for photo confirmation`
-                    : " · Every regular spot has 3 verified dishes"}
-                </p>
-              ) : (
-                <p className="mt-1 text-xs font-medium text-zinc-600">
-                  Track seasonal Oslo pop-ups, verify drop schedules with AI Shift, and commit approved cards.
-                </p>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowGuide((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#DDD6C9] bg-white px-2.5 py-1 text-[11px] font-bold text-zinc-700 transition-colors hover:border-[#E84A27]/40 hover:text-[#181615] cursor-pointer"
-            >
-              <span>{showGuide ? "Hide steps" : "How it works"}</span>
-              <ChevronRight className={`h-3 w-3 transition-transform ${showGuide ? "rotate-90" : ""}`} />
-            </button>
-          </div>
-
-          {activeMode === "regular" && stats.totalTargetDishes > 0 && (
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EAE5DC]">
-              <div
-                className="h-full rounded-full bg-[#E84A27] transition-all duration-300"
-                style={{
-                  width: `${Math.min(
-                    100,
-                    Math.round((stats.totalVerifiedDishes / stats.totalTargetDishes) * 100)
-                  )}%`,
-                }}
-              />
-            </div>
-          )}
-
-          {showGuide && (
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 border-t border-[#EAE5DC] pt-3">
-              <div className="rounded-xl border border-[#EAE5DC] bg-white px-3 py-2.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#E84A27]">
-                  Step 1 · Fetch Photos
-                </span>
-                <p className="mt-0.5 text-xs font-bold text-[#181615]">Pull Food + Entrance shots</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">
-                  Open any spot and click Fetch Photos (Food + Vibe) to pull clean Google Maps food &amp; storefront photos.
-                </p>
-              </div>
-              <div className="rounded-xl border border-[#EAE5DC] bg-white px-3 py-2.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#E84A27]">
-                  Step 2 · Vision Auto-Match
-                </span>
-                <p className="mt-0.5 text-xs font-bold text-[#181615]">Pair dishes &amp; replace ⚠️ WOLT</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">
-                  Run Vision Auto-Match to pair dishes, keep storefront covers, prune junk, and confirm each match.
-                </p>
-              </div>
-              <div className="rounded-xl border border-[#EAE5DC] bg-white px-3 py-2.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#E84A27]">
-                  Step 3 · Publish live
-                </span>
-                <p className="mt-0.5 text-xs font-bold text-[#181615]">Sync or Commit to Radar</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">
-                  {stats.totalDeliveryDishes > 0
-                    ? `${stats.totalDeliveryDishes} staged dish(es) currently flagged ⚠️ WOLT/FOODORA — replace before committing.`
-                    : "Verified dishes on Live spots sync right away. New spots publish when you click Approve & Commit."}
-                </p>
-              </div>
-            </div>
-          )}
-        </section>
-
         {/* ── UNIFIED CONTROLS BAR ── */}
-        <div className="mt-4 rounded-2xl border border-[#EAE5DC] bg-white p-3 shadow-xs space-y-3">
+        <div className="mt-5 rounded-2xl border border-[#EAE5DC] bg-white p-3 shadow-xs space-y-3">
           {activeMode === "regular" && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-[#FAF7F2] p-1 border border-[#EAE5DC]">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 rounded-xl bg-[#FAF7F2] p-1 border border-[#EAE5DC]">
               {[
                 { id: "needs_dishes", label: "Needs Setup (<3)", count: stats.needsDishesSpots },
                 { id: "ready", label: "Ready to Commit", count: stats.approved },
                 { id: "complete", label: "Complete (3+ Live)", count: stats.completeSpots },
                 { id: "all", label: "All Regular", count: stats.total },
+                { id: "automations", label: "Automations", count: stats.automationsSpots },
               ].map((qTab) => {
                 const isActive = activeQueue === qTab.id;
                 return (
@@ -743,7 +644,7 @@ export default function SeedingLabPage() {
             )}
             <span className="hidden sm:inline text-[11px] font-medium text-zinc-400">
               {activeMode === "regular"
-                ? `${stats.totalUnverifiedDishes} dishes awaiting confirmation`
+                ? `${stats.needsDishesSpots} spots awaiting dish photos`
                 : stats.needsPhoto > 0
                 ? `${stats.needsPhoto} awaiting photos`
                 : "All photos verified"}
@@ -779,24 +680,38 @@ export default function SeedingLabPage() {
               <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#FAF7F2] text-[#E84A27]">
                 <Search className="h-5 w-5" />
               </span>
-              <p className="mt-3 font-comico text-base tracking-wide text-[#181615]">Nothing here yet</p>
-              <p className="mx-auto mt-1 max-w-xs text-xs font-medium leading-relaxed text-zinc-500">
-                {search
+              <p className="mt-3 font-comico text-base tracking-wide text-[#181615]">
+                {activeQueue === "automations" ? "No automated spots enriched yet" : "Nothing here yet"}
+              </p>
+              <p className="mx-auto mt-1 max-w-sm text-xs font-medium leading-relaxed text-zinc-500">
+                {activeQueue === "automations"
+                  ? "Approve candidates in Automations Hub and tap Send All Approved to Seeding Lab to pull full photos, hours, and dishes here."
+                  : search
                   ? `No ${modeLabel.toLowerCase()} match "${search}".`
                   : `No ${modeLabel.toLowerCase()} in this filter. Try another status.`}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveQueue("all");
-                  setActiveFilter("all");
-                  setSearch("");
-                }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#DDD6C9] bg-white px-4 py-2 text-[11.5px] font-bold text-[#181615] shadow-xs transition-colors hover:border-[#E84A27]/40 hover:text-[#E84A27]"
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-                Reset filters
-              </button>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                {activeQueue === "automations" && (
+                  <Link
+                    href="/admin/automations"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#E84A27] px-4 py-2 text-[11.5px] font-bold text-white shadow-xs transition-colors hover:bg-[#d03d1b]"
+                  >
+                    Open Automations Hub &rarr;
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveQueue("all");
+                    setActiveFilter("all");
+                    setSearch("");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6C9] bg-white px-4 py-2 text-[11.5px] font-bold text-[#181615] shadow-xs transition-colors hover:border-[#E84A27]/40 hover:text-[#E84A27]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Reset filters
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-3">

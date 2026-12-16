@@ -96,7 +96,7 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
       <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-3">
         {/* Top-Left Pill: Warm-oat translucent capsule */}
         <div className="flex items-center gap-3 pointer-events-auto shrink-0">
-          <div className="relative bg-[#FAF7F2]/94 dark:bg-stone-900/92 shadow-xs border border-[#181615]/[0.07] dark:border-white/10 rounded-full px-3.5 py-1.5 hover:bg-[#FAF7F2] dark:hover:bg-stone-900 transition-colors">
+          <div className="relative bg-[#FAF7F2]/95 dark:bg-[#181615]/95 shadow-md border border-[#E4D9C8] dark:border-white/15 rounded-full px-3.5 py-1.5 hover:bg-[#FAF7F2] dark:hover:bg-[#181615] transition-colors">
             {winter && (
               <svg
                 aria-hidden="true"
@@ -124,9 +124,24 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#FAF7F2]/94 dark:bg-stone-900/92 shadow-xs border border-[#181615]/[0.08] dark:border-white/10 hover:bg-[#FAF7F2] dark:hover:bg-stone-900 transition-transform active:scale-95"
+                className="relative flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#FAF7F2]/95 dark:bg-[#181615]/95 shadow-md border border-[#E4D9C8] dark:border-white/15 hover:bg-[#FAF7F2] dark:hover:bg-[#181615] transition-transform active:scale-95"
                 title="Account menu"
               >
+                {winter && (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 64 12"
+                    className="pointer-events-none absolute -top-[4.5px] right-3 w-[52px] h-[10px]"
+                  >
+                    <path
+                      d="M 3 7 C 9 2, 19 1.5, 29 4.5 C 37 6.5, 45 2, 55 4 C 59 5, 62 6.5, 61 8.5 C 58 10, 52 8.5, 46 10 C 39 11.5, 34 8, 26 9.5 C 18 11, 12 8.5, 6 9 C 3 9, 1.5 8, 3 7 Z"
+                      fill="#FFFFFF"
+                      stroke="#D8E3EE"
+                      strokeWidth="1.1"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
                 <span className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center overflow-hidden ring-1 ring-black/5 shrink-0">
                   {isOfficial ? (
                     <OfficialSmakrMascot size={28} />
@@ -159,7 +174,7 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: -6 }}
                     transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-zinc-200/90 bg-[#FAF7F2] shadow-2xl p-1.5 z-50 origin-top-right"
+                    className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-[#E4D9C8] bg-[#FAF7F2]/95 shadow-2xl p-1.5 z-50 origin-top-right"
                   >
                     <div className="px-3 py-2.5 border-b border-black/[0.06]">
                       <p className="text-xs font-bold text-zinc-900 truncate">
@@ -296,7 +311,7 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
             </div>
           ) : !isAuthResolved ? (
             <div
-              className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#FAF7F2]/94 dark:bg-stone-900/92 shadow-xs border border-[#181615]/[0.07] dark:border-white/10 animate-pulse"
+              className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#FAF7F2]/95 dark:bg-[#181615]/95 shadow-md border border-[#E4D9C8] dark:border-white/15 animate-pulse"
               aria-label="Loading account"
             >
               <span className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-700" />
@@ -305,8 +320,23 @@ export function Header({ initialUser }: { initialUser?: UserProfile | null }) {
           ) : (
             <button
               onClick={() => setIsAuthModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF7F2]/94 dark:bg-stone-900/92 shadow-xs border border-[#181615]/[0.07] dark:border-white/10 hover:bg-[#FAF7F2] dark:hover:bg-stone-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors active:scale-95"
+              className="relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF7F2]/95 dark:bg-[#181615]/95 shadow-md border border-[#E4D9C8] dark:border-white/15 hover:bg-[#FAF7F2] dark:hover:bg-[#181615] text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors active:scale-95"
             >
+              {winter && (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 58 12"
+                  className="pointer-events-none absolute -top-[4.5px] left-2.5 w-[46px] h-[10px]"
+                >
+                  <path
+                    d="M 2 7 C 6 2, 16 1, 26 4 C 34 6, 44 2, 54 5.5 C 56 7, 52 9.5, 46 8.5 C 40 7.5, 36 10.5, 29 9.5 C 22 8.5, 16 10.5, 10 9 C 5 8, 2 8.5, 2 7 Z"
+                    fill="#FFFFFF"
+                    stroke="#D8E3EE"
+                    strokeWidth="1.1"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
               Sign In
             </button>
           )}

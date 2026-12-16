@@ -612,3 +612,172 @@ export function getAutomationsDigestEmailHtml(input: AutomationsDigestEmailInput
 </body>
 </html>`;
 }
+
+export interface SeedingLabReadyEmailSpot {
+  name: string;
+  neighborhood: string;
+  category: string;
+  photoUrl?: string | null;
+  dishCount: number;
+  photoCount: number;
+  hasHours: boolean;
+}
+
+export interface SeedingLabReadyEmailInput {
+  spots: SeedingLabReadyEmailSpot[];
+  labUrl: string;
+  assetBase?: string;
+  theme?: AuthEmailTheme;
+}
+
+export function getSeedingLabReadyEmailHtml(input: SeedingLabReadyEmailInput): string {
+  const assetBase = (input.assetBase || "https://www.smakr.no").replace(/\/$/, "");
+  const theme = input.theme || "auto";
+  const asset = (name: string) => `${assetBase}/email/${name}`;
+  const mapLight = asset("map-light.jpg");
+  const mapDark = asset("map-dark.jpg");
+  const avatarLight = asset("mascot-avatar-light.png");
+  const avatarDark = asset("mascot-avatar-dark.png");
+  const font = `${assetBase}/fonts/Comico-Regular.otf`;
+  const initialMap = theme === "dark" ? mapDark : mapLight;
+
+  const darkCss =
+    theme === "light"
+      ? ""
+      : theme === "dark"
+        ? darkRules("", mapDark)
+        : `@media (prefers-color-scheme: dark) {${darkRules("", mapDark)}}${darkRules(
+            "[data-ogsc] ",
+            mapDark
+          )}`;
+
+  const lead = input.spots.find((s) => s.photoUrl) || input.spots[0] || null;
+  const spotRows = input.spots
+    .map(
+      (s) =>
+        `<li style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:${INK};"><strong>${escapeEmailHtml(s.name)}</strong> (${escapeEmailHtml(s.neighborhood)}) &middot; ${s.photoCount} photos &middot; ${s.dishCount} staged dishes${s.hasHours ? "" : " &middot; check opening hours"}</li>`
+    )
+    .join("");
+
+  return `<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Smakr Seeding Lab Ready</title>
+  <style>
+    @font-face {
+      font-family: 'Comico';
+      src: url('${font}') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  </style>
+  <style>
+    @media only screen and (max-width: 600px) {
+      .email-shell { width: 100% !important; max-width: 100% !important; border-radius: 0 !important; }
+      .email-header { padding-left: 16px !important; padding-right: 16px !important; }
+      .email-px { padding-left: 0 !important; padding-right: 0 !important; }
+      .email-card { border-radius: 0 !important; border-left: none !important; border-right: none !important; }
+      .email-quote { border-radius: 0 !important; border-left: none !important; border-right: none !important; }
+      .email-card-pad { padding-left: 18px !important; padding-right: 18px !important; }
+      .email-headline { font-size: 32px !important; line-height: 35px !important; }
+      .email-cta { display: block !important; text-align: center !important; }
+      .email-hide-mobile { display: none !important; }
+    }
+  </style>
+  <style>${darkCss}</style>
+</head>
+<body class="email-canvas ${theme === "dark" ? "force-dark" : ""}" style="margin:0;padding:0;background-color:${CANVAS};color:${INK};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">${input.spots.length} enriched spot${input.spots.length === 1 ? "" : "s"} ready for photo &amp; dish checks in Seeding Lab.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${CANVAS}" class="email-canvas" style="background-color:${CANVAS};">
+    <tr>
+      <td align="center" style="padding:0;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${CANVAS}" background="${initialMap}" class="email-shell" style="width:100%;max-width:600px;background-color:${CANVAS};background-repeat:repeat-y;background-position:top center;">
+          <tr>
+            <td class="email-header" style="padding:18px 24px 14px 24px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="44" valign="middle" style="width:44px;">
+                    <img class="img-light" src="${avatarLight}" width="40" height="40" alt="Smakr" style="display:block;width:40px;height:40px;border:0;border-radius:50%;box-shadow:0 2px 6px rgba(24,22,21,0.18);">
+                    <img class="img-dark" src="${avatarDark}" width="40" height="40" alt="Smakr" style="display:none;width:40px;height:40px;border:0;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.4);mso-hide:all;">
+                  </td>
+                  <td style="padding-left:10px;font-family:'Comico','Arial Black',Arial,sans-serif;font-size:20px;line-height:20px;letter-spacing:.5px;" class="email-ink">
+                    <span class="email-ink" style="color:${INK};">SMAKR</span><span class="email-accent" style="color:${ACCENT};">.</span>
+                  </td>
+                  <td align="right" class="email-hide-mobile" style="font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:12px;letter-spacing:2.2px;text-transform:uppercase;">
+                    <span class="email-muted" style="color:${MUTED};">Seeding Lab &middot; Oslo</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-px" style="padding:0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${PAPER}" class="email-card" style="background-color:rgba(255,253,248,0.92);border-top:1px solid rgba(230,217,198,0.9);border-bottom:1px solid rgba(230,217,198,0.9);border-left:none;border-right:none;">
+                <tr>
+                  <td class="email-card-pad" style="padding:28px 24px 24px 24px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 13px 0;">
+                      <tr>
+                        <td width="9" height="9" bgcolor="${ACCENT}" style="width:9px;height:9px;background-color:${ACCENT};border-radius:50%;"></td>
+                        <td class="email-accent" style="padding-left:9px;font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:11px;letter-spacing:2.4px;font-weight:700;color:${ACCENT};text-transform:uppercase;">SEEDING LAB READY</td>
+                      </tr>
+                    </table>
+                    <h1 class="email-headline email-ink" style="margin:0;font-family:'Comico','Arial Black',Arial,sans-serif;font-size:34px;line-height:36px;letter-spacing:-0.8px;color:${INK};font-weight:400;">Ready for final checks.</h1>
+                    <p class="email-muted" style="margin:12px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:${MUTED};">${input.spots.length} approved Spot Scout ${input.spots.length === 1 ? "spot has" : "spots have"} been enriched with Google photos and weekday hours inside the Automations queue.</p>
+                  </td>
+                </tr>
+                ${
+                  lead?.photoUrl
+                    ? `<tr>
+                  <td style="padding:0;line-height:0;font-size:0;">
+                    <img src="${escapeEmailHtml(lead.photoUrl)}" width="600" alt="${escapeEmailHtml(lead.name)}" style="display:block;width:100%;max-width:600px;max-height:280px;object-fit:cover;height:auto;border:0;">
+                  </td>
+                </tr>`
+                    : ""
+                }
+                <tr>
+                  <td class="email-card-pad" style="padding:22px 24px 26px 24px;">
+                    <ul style="margin:0;padding-left:18px;">${spotRows}</ul>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 0 0;">
+                      <tr>
+                        <td bgcolor="${ACCENT}" class="email-cta" style="background-color:${ACCENT};border-radius:12px;">
+                          <a class="email-cta" href="${escapeEmailHtml(input.labUrl)}" target="_blank" style="display:inline-block;padding:15px 28px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:16px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:12px;">Open Seeding Lab &rarr;</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-px" style="padding:14px 0 24px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${PAPER}" class="email-quote" style="background-color:rgba(255,253,248,0.7);border-top:1px dashed rgba(232,74,39,0.38);border-bottom:1px dashed rgba(232,74,39,0.38);border-left:none;border-right:none;">
+                <tr>
+                  <td style="padding:8px 12px 6px 12px;">
+                    <img class="img-light" src="${asset("tagline-light.png")}" width="536" alt="for the big backs — foodies" style="display:block;width:100%;max-width:536px;height:auto;border:0;margin:0 auto;">
+                    <img class="img-dark" src="${asset("tagline-dark.png")}" width="536" alt="for the big backs — foodies" style="display:none;width:100%;max-width:536px;height:auto;border:0;margin:0 auto;mso-hide:all;">
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td bgcolor="${INK}" style="background-color:${INK};padding:22px 30px 24px 30px;">
+              <p style="margin:0;font-family:'Comico','Arial Black',Arial,sans-serif;font-size:20px;color:#FFFDF8;">SMAKR<span style="color:${ACCENT};">.</span></p>
+              <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:16px;color:#A79B8C;">Confirm dish photos and click Commit approved to publish live to Smakr.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}

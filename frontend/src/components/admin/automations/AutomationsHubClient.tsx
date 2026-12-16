@@ -33,6 +33,7 @@ export function AutomationsHubClient() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [sendingDigest, setSendingDigest] = useState(false);
+  const [enrichingKey, setEnrichingKey] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -210,6 +211,54 @@ export function AutomationsHubClient() {
     }
     await loadDashboard(true);
     showToast(isActive ? "Editorial shelf activated" : "Editorial shelf paused");
+  }
+
+  async function handleEnrichToSeedingLab(
+    candidateId?: string,
+    customIconCandidateIds?: string[]
+  ) {
+    if (enrichingKey) return;
+    setEnrichingKey(candidateId || "all");
+    try {
+      const payload: {
+        candidateId?: string;
+        customIconCandidateIds?: string[];
+      } = {};
+      if (candidateId) payload.candidateId = candidateId;
+      if (customIconCandidateIds && customIconCandidateIds.length > 0) {
+        payload.customIconCandidateIds = customIconCandidateIds;
+      }
+
+      const res = await fetch("/api/admin/automations/enrich", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        enrichedCount?: number;
+        emailSent?: boolean;
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok) {
+        showToast(body.error || `Enrichment failed (${res.status})`);
+        return;
+      }
+      await loadDashboard(true);
+      if (body.enrichedCount && body.enrichedCount > 0) {
+        showToast(
+          `Enriched ${body.enrichedCount} spot${body.enrichedCount === 1 ? "" : "s"} to Seeding Lab${
+            body.emailSent ? " and sent review email" : ""
+          }`
+        );
+      } else {
+        showToast(body.message || "Approved spots already in Seeding Lab");
+      }
+    } catch {
+      showToast("Failed to enrich spot into Seeding Lab");
+    } finally {
+      setEnrichingKey(null);
+    }
   }
 
   async function handleSendDigest() {
@@ -397,6 +446,8 @@ export function AutomationsHubClient() {
               <ScoutTab
                 candidates={data.candidates}
                 onUpdateCandidate={handleUpdateCandidate}
+                onEnrichToSeedingLab={handleEnrichToSeedingLab}
+                enrichingKey={enrichingKey}
               />
             )}
             {tab === "ads" && (

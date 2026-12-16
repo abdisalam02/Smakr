@@ -1,5 +1,6 @@
 import { HomeView, type HomeInitialData } from "@/components/home/HomeView";
 import {
+  fetchActiveEditorialShelvesServer,
   fetchActiveWeeklyDropServer,
   fetchFoodPostsServer,
   fetchVenuesServer,
@@ -19,14 +20,15 @@ export default async function PulseFoodRadarPage({
 }: {
   searchParams?: Promise<{ spot?: string; boot?: string }>;
 }) {
-  const [venues, foodPosts, weeklyPick, sp] = await Promise.all([
+  const [venues, foodPosts, weeklyPick, editorialShelves, sp] = await Promise.all([
     fetchVenuesServer(),
     fetchFoodPostsServer(),
     fetchActiveWeeklyDropServer(),
+    fetchActiveEditorialShelvesServer(),
     searchParams ?? Promise.resolve({} as { spot?: string; boot?: string }),
   ]);
 
-  const initialData: HomeInitialData = { venues, foodPosts, weeklyPick };
+  const initialData: HomeInitialData = { venues, foodPosts, weeklyPick, editorialShelves };
   const bypassBoot = Boolean(sp?.spot) || sp?.boot === "0";
 
   return <HomeView initialData={initialData} bypassBoot={bypassBoot} />;

@@ -493,7 +493,7 @@ const SpotlightCard = React.memo(function SpotlightCard({
           >
             {isPopup ? (
               <div className="flex items-center justify-between gap-2 pt-3">
-                <div className="inline-flex items-center gap-2 min-w-0 bg-[#181615]/72 border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-[#FAF7F2]">
+                <div className="inline-flex items-center gap-2 min-w-0 bg-[#181615]/75 border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-[#FAF7F2]">
                   <Calendar className="w-3.5 h-3.5 text-[#E84A27] shrink-0" />
                   <span className="truncate">
                     {popupMeta?.dates_label || venue.current_opening_hours_text || "Next Drop TBA"}
@@ -2127,7 +2127,7 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
     <div className="relative w-full max-w-full flex flex-col gap-2 select-none pointer-events-none">
         {/* ── ROW A: Static All Oslo + Filter Toggle on left; scrollable Oslo neighborhoods on right ── */}
         <div
-          className={`w-full px-3 flex items-center gap-1.5 transition-all duration-300 ease-out ${
+          className={`w-full px-3 pt-1.5 flex items-center gap-1.5 transition-all duration-300 ease-out ${
             !isDesktop && cardOpen
               ? "opacity-0 translate-y-2 pointer-events-none"
               : "opacity-100 translate-y-0 pointer-events-auto"
@@ -2140,12 +2140,27 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
                 setIsFilterDeckOpen(false);
                 handleSelectHood(allOsloHood);
               }}
-              className={`h-8 px-3.5 rounded-full font-display font-bold text-[11.5px] whitespace-nowrap transition-[background-color,color,box-shadow] select-none shrink-0 cursor-pointer border ${
+              className={`relative h-8 px-3.5 rounded-full font-display font-bold text-[11.5px] whitespace-nowrap transition-[background-color,color,box-shadow] select-none shrink-0 cursor-pointer border ${
                 activeHoodId === allOsloHood.id
                   ? "bg-[#E84A27] text-white border-[#E84A27] shadow-md"
-                  : "bg-[#FAF7F2]/96 text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
+                  : "bg-[#FAF7F2]/95 text-[#181615] border-[#E4D9C8] shadow-md hover:bg-[#FAF7F2]"
               }`}
             >
+              {winter && (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 58 12"
+                  className="pointer-events-none absolute -top-[4px] left-2 w-[44px] h-[9px]"
+                >
+                  <path
+                    d="M 2 7 C 6 2, 16 1, 26 4 C 34 6, 44 2, 54 5.5 C 56 7, 52 9.5, 46 8.5 C 40 7.5, 36 10.5, 29 9.5 C 22 8.5, 16 10.5, 10 9 C 5 8, 2 8.5, 2 7 Z"
+                    fill="#FFFFFF"
+                    stroke="#D8E3EE"
+                    strokeWidth="1.1"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
               <span className="font-display font-bold tracking-wide">{allOsloHood.label}</span>
             </button>
 
@@ -2157,7 +2172,7 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
               className={`h-8 px-2.5 rounded-full font-display font-bold text-[11.5px] flex items-center justify-center gap-1 transition-[background-color,color,box-shadow] select-none shrink-0 cursor-pointer border ${
                 isFilterDeckOpen || hasActiveFilter
                   ? "bg-[#181615] text-white border-[#181615] shadow-md"
-                  : "bg-[#FAF7F2]/96 text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
+                  : "bg-[#FAF7F2]/95 text-[#181615] border-[#E4D9C8] shadow-md hover:bg-[#FAF7F2]"
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -2167,8 +2182,8 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
             </button>
           </div>
 
-          <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar flex items-center gap-1.5 py-0.5">
-            {scrollingHoods.map((hood) => {
+          <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar flex items-center gap-1.5 pt-1.5 pb-0.5 -mt-1">
+            {scrollingHoods.map((hood, idx) => {
               const isActive = activeHoodId === hood.id;
               return (
                 <button
@@ -2178,12 +2193,27 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
                     setIsFilterDeckOpen(false);
                     handleSelectHood(hood);
                   }}
-                  className={`h-8 px-3.5 rounded-full font-display font-bold text-[11.5px] whitespace-nowrap transition-[background-color,color,box-shadow] select-none shrink-0 cursor-pointer border ${
+                  className={`relative h-8 px-3.5 rounded-full font-display font-bold text-[11.5px] whitespace-nowrap transition-[background-color,color,box-shadow] select-none shrink-0 cursor-pointer border ${
                     isActive
                       ? "bg-[#E84A27] text-white border-[#E84A27] shadow-md"
-                      : "bg-[#FAF7F2]/94 text-[#181615] border-[#181615]/12 shadow-sm hover:bg-[#FAF7F2]"
+                      : "bg-[#FAF7F2]/95 text-[#181615] border-[#E4D9C8] shadow-md hover:bg-[#FAF7F2]"
                   }`}
                 >
+                  {winter && idx % 3 === 0 && (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 58 12"
+                      className="pointer-events-none absolute -top-[4px] right-2.5 w-[40px] h-[8.5px]"
+                    >
+                      <path
+                        d="M 4 5.5 C 14 2, 24 6, 32 4 C 42 1, 52 2, 56 7 C 56 8.5, 53 8, 48 9 C 42 10.5, 36 8.5, 29 9.5 C 22 10.5, 18 7.5, 12 8.5 C 6 9.5, 2 7, 4 5.5 Z"
+                        fill="#FFFFFF"
+                        stroke="#D8E3EE"
+                        strokeWidth="1.1"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
                   <span className="font-display font-bold tracking-wide">{hood.label}</span>
                 </button>
               );
@@ -2206,8 +2236,8 @@ export const MapNeighborhoodDock = React.memo(function MapNeighborhoodDock({
                   aria-hidden="true"
                   className={`absolute inset-0 transition-colors duration-200 ${
                     opt.active
-                      ? "bg-[#E84A27]/94"
-                      : "bg-[#FAF7F2]/92 group-hover:bg-[#FAF7F2]"
+                      ? "bg-[#E84A27]/95"
+                      : "bg-[#FAF7F2]/95 group-hover:bg-[#FAF7F2]"
                   }`}
                   style={{
                     clipPath: `path('${FILTER_BUBBLE_PATH}')`,

@@ -479,6 +479,7 @@ export const ICON_REGISTRY: Record<string, IconEntry> = {
     id: "gelato",
     kind: "dish",
     label: "Artisan Gelato",
+    webp: "/icons/food/gelato.webp",
     parent: "sweets_frozen",
     svg: `<path d="M7 13a3.5 3.5 0 0 1 5.5-2.8A3.5 3.5 0 0 1 17 13" fill="#E84A27" opacity="0.85" stroke="#181615" stroke-width="1.8"/><path d="M5.5 13h13l-1.5 6.5a1.5 1.5 0 0 1-1.5 1.2h-7a1.5 1.5 0 0 1-1.5-1.2L5.5 13z" fill="#FAF7F2" stroke="#181615" stroke-width="1.8"/><path d="M16 6l2.5 5" stroke="#181615" stroke-width="1.8"/>`,
   },

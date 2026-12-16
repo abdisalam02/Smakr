@@ -83,6 +83,8 @@ export interface StagedCandidateSpot {
   opening_hours?: Record<string, string>;
   popup_meta?: Record<string, any>;
   dish_highlights: StagedDishHighlight[];
+  source?: "automations" | "manual";
+  scout_candidate_id?: string;
 }
 
 function isValidSeedPhotoUrl(rawUrl: string): boolean {
@@ -773,6 +775,15 @@ export async function POST(req: NextRequest) {
         seededDishesCount += res.seededDishesCount;
         errors.push(...res.errors);
         spot.verification_status = "seeded";
+        if (spot.scout_candidate_id) {
+          await supabase
+            .from("scout_candidates")
+            .update({
+              status: "seeded",
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", spot.scout_candidate_id);
+        }
       } catch (err: any) {
         errors.push(`Error seeding "${spot.name}": ${err.message}`);
       }

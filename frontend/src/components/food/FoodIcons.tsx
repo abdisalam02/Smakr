@@ -386,6 +386,7 @@ export const CUSTOM_VECTOR_ICONS = new Set([
   "acai_bowl",
   "acai",
   "dessert",
+  "gelato",
   "cheesecake",
   "basque_cheesecake",
   "birria",
@@ -442,8 +443,14 @@ export function resolveCustomIconKey(nameOrEmoji?: string | null): string | null
   return null;
 }
 
+export function isCustomIconUrl(name?: string | null): boolean {
+  if (!name || typeof name !== "string") return false;
+  const trimmed = name.trim();
+  return trimmed.startsWith("https://") || trimmed.startsWith("/icons/food/");
+}
+
 export function isCustomFoodIcon(name?: string | null): boolean {
-  return Boolean(resolveCustomIconKey(name));
+  return isCustomIconUrl(name) || Boolean(resolveCustomIconKey(name));
 }
 
 /**
@@ -501,6 +508,18 @@ export function SmakrFoodIcon({
   title,
   monochrome = false,
 }: SmakrFoodIconProps) {
+  if (isCustomIconUrl(name) && !monochrome) {
+    return (
+      <img
+        src={name.trim()}
+        alt={title || "Food icon"}
+        className={`${className} object-contain`}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
+
   const key = normalizeSmakrIconName(name);
 
   // If a filter WebP asset is available and not in monochrome mode, render the rich hand-drawn filter icon

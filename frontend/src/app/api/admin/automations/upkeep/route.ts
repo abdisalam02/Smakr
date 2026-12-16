@@ -98,6 +98,9 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
+      revalidateTag("editorial_shelves");
+      revalidatePath("/");
+
       return NextResponse.json({ shelf: data });
     }
 

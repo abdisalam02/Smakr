@@ -97,6 +97,7 @@ import {
 import {
   FOOD_PIN_SVG_MAP,
   isCustomFoodIcon,
+  isCustomIconUrl,
   resolveCustomIconKey,
   DISH_ICON_WEBP,
   FILTER_CATEGORY_WEBP,
@@ -447,6 +448,8 @@ function createAquarellePinElement(
   const venueBadge = resolveVenueDisplayBadge(venue);
   const dishCustomKey = resolveCustomIconKey(taxonomy.dishCategory);
   const explicitVenueIcon = venue.icon ? resolveCustomIconKey(venue.icon) : null;
+  const customIconUrl =
+    !overrideIconKey && venue.icon && isCustomIconUrl(venue.icon) ? venue.icon.trim() : null;
   const badgePinKey = resolveCustomIconKey(venueBadge.pinIcon);
   const categoryKey = overrideIconKey || badgePinKey || explicitVenueIcon || taxonomy.dishCategory || venue.food_category || "all";
   const rawIcon =
@@ -479,6 +482,7 @@ function createAquarellePinElement(
     : (isMatchaOrDumpling ? 51 : 39);
   const puckPx = isWeeklyPickVenue ? 50 : 46;
   const webpUrl =
+    customIconUrl ||
     DISH_ICON_WEBP[iconKey] ||
     FILTER_CATEGORY_WEBP[iconKey] ||
     (categoryKey ? DISH_ICON_WEBP[categoryKey] || FILTER_CATEGORY_WEBP[categoryKey] : null);
@@ -505,11 +509,6 @@ function createAquarellePinElement(
   if (popupStatus.lifecycle === "passed") {
     inner.style.opacity = "0.72";
   }
-
-  const winterGlowHtml =
-    isWinterThemeActive() && !isFreshBatch
-      ? `<span aria-hidden="true" style="position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:9999px;background:rgba(245,158,11,0.14);border:1.5px solid rgba(232,74,39,0.28);pointer-events:none;z-index:0;"></span>`
-      : "";
 
   const haloHtml = isFreshBatch
     ? `<div style="position:absolute;top:-6px;left:-6px;width:46px;height:46px;border-radius:9999px;border:2px solid #e84a27;background:rgba(232,74,39,0.25);animation:ping 1.4s cubic-bezier(0,0,0.2,1) infinite;pointer-events:none;"></div>`
@@ -572,7 +571,6 @@ function createAquarellePinElement(
     ">
       ${popupTopBadgeHtml}
       ${kitchenBadgeHtml}
-      ${winterGlowHtml}
       <div class="smakr-puck-icon" style="
         width: ${pinIconPx}px;
         height: ${pinIconPx}px;

@@ -1,10 +1,10 @@
 # STATE.md — CityPulse / Smakr (read first, keep <= 30 lines)
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 
 ## Now
-- Built Step 1 & Step 2 Automations Hub (`/admin/automations`, `AutomationsHubClient.tsx` with Pulse, Spot Scout, Ad Radar, Upkeep, Resend digest `/api/admin/automations/notify`, 3 worker scripts in `frontend/scripts/automations/`, and 2 scheduled Antigravity automations).
-- Live worker test verified: `spot-scout.mjs` staged 5 spots (`aker_brygge`, `tjuvholmen`, `vika`), `ad-radar.mjs` pitched `The Bjørvika to Sentrum pastry walk`, and `upkeep-digest.mjs` emailed Resend digest.
+- Fixed winter UI contrast (`bg-[#FAF7F2]/95`, snow caps on Header/neighborhood pills), removed orange map-pin circles, switched Weekly Pick to `Mint on Wheels` (Dec 19–20 final drop at Mike's Corner), and updated `STATE.md` for deployment.
+- Built Step 1–3 Automations Hub (`/admin/automations`, workers, `.github/workflows/smakr-automations.yml`, `enrich` + `vision-match-dishes` `gemini-decision-2` 3-tier waterfall, Seeding Lab UX, `create-icon`, `editorial_shelves`, `gelato.webp`).
 - Seeded all 4 Winter Food Walk venues (`Freiabutikken`, `Tonios Churros & Waffles` as `food_truck`, `GRØD Grünerløkka`, `Haralds Vaffel`) + 6 dishes into live Supabase with 32 cached `google-cache/*.webp` photos & 20 Google reviews.
 - Wired the 5 finalized `Oslo Winter Food Walk` slides (`public/ad-slides/winter-walk/`) into `/ad-reel` (`CarouselStoryDeck` Preset 8 default, mobile hub spotlight).
 
@@ -20,12 +20,12 @@ Updated: 2026-12-15
 - Docs: `GEMINI.md` router, `AGENT_BRIEF.md` contract, `DESIGN_SYSTEM.md` visual source.
 
 ## Open / TODO
-- Enable **Smakr Daily Upkeep & Digest** and **Smakr Spot Scout & Ad Radar** in Antigravity Automations dashboard; confirm `RESEND_API_KEY` is in Vercel env vars; wire `editorial_shelves` rail to main feed.
+- Confirm `RESEND_API_KEY` in Vercel env vars for prod digest/Seeding Lab ready emails; disable remaining local `Smakr Spot Scout & Ad Radar` Antigravity toggle so GitHub Actions runs solo.
 - TODO-VERIFY: confirm partner claim copy before launch.
 
 ## Recent (max 5, one line each)
-- 2026-12-15 — Built & tested Step 2 automation workers (`frontend/scripts/automations/{_lib,spot-scout,ad-radar,upkeep-digest}.mjs`), 2 scheduled Antigravity automations, mobile hub polish, Seeding Lab `?from=automations`, & Resend digest API
-- 2026-12-15 — Built Step 1 Automations Hub (`/admin/automations`, 4 `requireAdmin()` API routes, `20261215_automations_hub.sql` RLS schema, `Header.tsx` link)
-- 2026-12-15 — Seeded 4 Winter Food Walk spots + 6 dishes into Supabase and generated `tonios_truck.webp` & `porridge.webp` map icons (`FoodIcons.tsx`, `taxonomy.ts`)
-- 2026-12-15 — Added 5-slide `Oslo Winter Food Walk` (`public/ad-slides/winter-walk/`, Preset 8 default in `CarouselStoryDeck.tsx`) & mobile PNG downloads to `/ad-reel`
-- 2026-12-11 — Redesigned `Oslo Food Radar` 2-slide preset (`adPosterTemplates.ts` `v31_`, `u-wan-sam-logo.svg`, `mjol-logo.webp`) matching Smakr map/`softMist` aesthetic with reused `mint.` assets, `U WAN' SAM?` logo, scribbled Dec calendar, & 2 user Mjøl cutouts
+- 2026-12-16 — Deployed UI polish (`Header`/dock cream translucent + snow, icon circles removed), Weekly Pick -> `Mint on Wheels` (Dec 19–20), Step 3 Automations + Decisions API
+- 2026-12-16 — Built Step 3 Automations Hub: `/api/admin/automations/enrich`, Seeding Lab `Automations` queue, Seeding Lab Ready email, & live `editorial_shelves`
+- 2026-12-15 — Hardened workers + added `.github/workflows/smakr-automations.yml`
+- 2026-12-15 — Built & tested Step 2 automation workers, scheduled automations, mobile hub polish, & Resend digest API
+- 2026-12-15 — Built Step 1 Automations Hub (`/admin/automations`, 4 API routes, `20261215_automations_hub.sql`)

@@ -35,6 +35,7 @@ import {
 import {
   SmakrFoodIcon,
   isCustomFoodIcon,
+  isCustomIconUrl,
   resolveCustomIconKey,
 } from "@/components/food/FoodIcons";
 import { resolveEntityTaxonomy } from "@/lib/taxonomy";
@@ -95,6 +96,7 @@ export function SeedingCandidateCard({
     : null;
 
   const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
+  const [isCreatingIcon, setIsCreatingIcon] = useState(false);
   const [editingDish, setEditingDish] = useState<StagedDishHighlight | null>(null);
   const [activeSpotField, setActiveSpotField] = useState<ActiveSpotField>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -293,6 +295,46 @@ export function SeedingCandidateCard({
     new Set([...(spot.candidate_photos || []), ...(spot.place_photos || [])])
   ).filter((u) => Boolean(u && u.trim()));
 
+  const handleCreateCustomIcon = async () => {
+    if (isCreatingIcon) return;
+    setIsCreatingIcon(true);
+    setWorkflowToast(null);
+    try {
+      const heroDish =
+        spot.dish_highlights.find((d) => d.is_verified_food_photo && d.dish_image) ||
+        spot.dish_highlights[0];
+      const res = await fetch("/api/admin/automations/create-icon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          spotName: spot.name,
+          dishName: heroDish?.dish_name || spot.signature_dish || spot.food_category,
+          referenceImageUrl: heroDish?.dish_image || spot.cover_image_url || undefined,
+          slug: spot.name,
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        iconUrl?: string;
+        error?: string;
+      };
+      if (!res.ok || !body.iconUrl) {
+        throw new Error(body.error || "Could not create custom icon");
+      }
+      onUpdateSpot(spot.id, { icon: body.iconUrl });
+      setWorkflowToast({
+        type: "success",
+        message: "Custom food icon created and assigned to Pin.",
+      });
+    } catch (err: unknown) {
+      setWorkflowToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Failed to create custom icon",
+      });
+    } finally {
+      setIsCreatingIcon(false);
+    }
+  };
+
   const handleFetchFoodPhotos = async () => {
     setIsFetchingFoodPhotos(true);
     setWorkflowToast(null);
@@ -383,6 +425,9 @@ export function SeedingCandidateCard({
         body: JSON.stringify({
           spotId: spot.id,
           spotName: spot.name,
+          neighborhood: spot.neighborhood,
+          googlePlaceId: spot.google_place_id,
+          websiteUri: spot.website_uri,
           dishes: spot.dish_highlights.map((d) => ({
             id: d.id,
             dish_name: d.dish_name,
@@ -400,39 +445,58 @@ export function SeedingCandidateCard({
       const nextTags: Record<string, PhotoVisionTag> = { ...mergedPhotoTags };
       const returnedTags = (data.photoTags || {}) as Record<
         string,
-        { bucket: "food" | "venue_vibe" | "junk"; description?: string }
+        { bucket: "food" | "venue_vibe" | "junk"; description?: string; source?: DishImageSource }
       >;
       for (const [url, tag] of Object.entries(returnedTags)) {
         nextTags[url] = {
           bucket: tag.bucket,
           description: tag.description,
-          source: nextTags[url]?.source || detectImageSource(url),
+          source: tag.source || nextTags[url]?.source || detectImageSource(url),
         };
       }
 
-      // Prune ONLY confirmed junk (NEVER prune venue_vibe storefronts/interiors/logos)
+      // Prune ONLY confirmed junk + superseded delivery-app URLs when clean photos exist
       const junkSet = new Set<string>(data.junkUrls || []);
-      const prunedCandidates = (spot.candidate_photos || []).filter((u) => !junkSet.has(u));
-      const prunedPlacePhotos = (spot.place_photos || []).filter((u) => !junkSet.has(u));
+      const discovered: string[] = Array.isArray(data.newCandidatePhotos)
+        ? data.newCandidatePhotos.filter((u: string) => Boolean(u && !isDeliveryAppImageUrl(u)))
+        : [];
+      const mergedCandidates = Array.from(
+        new Set([...discovered, ...(spot.candidate_photos || [])])
+      ).filter((u) => !junkSet.has(u) && !isDeliveryAppImageUrl(u));
+      const prunedPlacePhotos = (spot.place_photos || []).filter(
+        (u) => !junkSet.has(u) && !isDeliveryAppImageUrl(u)
+      );
 
       const matchMap = new Map<
         string,
-        { matched_url: string | null; confidence: number; visual_reason: string }
+        {
+          matched_url: string | null;
+          confidence: number;
+          visual_reason: string;
+          image_source?: DishImageSource;
+          is_web_fallback?: boolean;
+        }
       >();
       for (const m of data.matches || []) {
         matchMap.set(m.dish_id, m);
       }
 
-      let matchedHighCount = 0;
+      let matchedCount = 0;
+      let autoVerifiedCount = 0;
       const updatedDishes: StagedDishHighlight[] = spot.dish_highlights.map((d) => {
         const m = matchMap.get(d.id);
         if (!m) return d;
 
         const needsPhoto =
           !d.dish_image || !d.is_verified_food_photo || isDeliveryAppImageUrl(d.dish_image);
-        if (m.matched_url && m.confidence >= 75 && needsPhoto) {
-          matchedHighCount++;
-          const src = nextTags[m.matched_url]?.source || detectImageSource(m.matched_url);
+        if (m.matched_url && m.confidence >= 58 && needsPhoto) {
+          matchedCount++;
+          const src =
+            m.image_source || nextTags[m.matched_url]?.source || detectImageSource(m.matched_url);
+          const isWebFallback = Boolean(m.is_web_fallback || src === "web_search");
+          const autoVerified =
+            !isWebFallback && (src === "website" ? m.confidence >= 80 : m.confidence >= 78);
+          if (autoVerified) autoVerifiedCount++;
           return {
             ...d,
             dish_image: m.matched_url,
@@ -440,11 +504,11 @@ export function SeedingCandidateCard({
             source_url: m.matched_url,
             vision_confidence: m.confidence,
             vision_reason: m.visual_reason,
+            is_verified_food_photo: autoVerified,
             is_ai_enhanced: src === "ai_polish",
           };
         }
 
-        // Record confidence & reason for curator review without overwriting already-verified custom photos
         if (m.matched_url && needsPhoto) {
           return {
             ...d,
@@ -492,17 +556,18 @@ export function SeedingCandidateCard({
       setLocalPhotoTags(nextTags);
       await onUpdateSpot(spot.id, {
         dish_highlights: updatedDishes,
-        candidate_photos: prunedCandidates,
+        candidate_photos: mergedCandidates,
         place_photos: nextPlacePhotos,
         ...(autoAppliedCover && nextCoverUrl ? { cover_image_url: nextCoverUrl } : {}),
+        ...(!spot.website_uri && data.websiteUri ? { website_uri: data.websiteUri } : {}),
         photo_vision_tags: nextTags,
       });
 
       const vibeCount = (data.venueVibeIndices || []).length;
-      const junkCount = junkSet.size;
+      const toConfirmCount = matchedCount - autoVerifiedCount;
       setWorkflowToast({
         type: "success",
-        message: `Matched ${matchedHighCount}/${spot.dish_highlights.length} dishes · Kept ${vibeCount} vibe shots · Pruned ${junkCount} junk${autoAppliedCover ? " · Applied cover" : ""} (${data.modelUsed || "gemini"}).`,
+        message: `Matched ${matchedCount}/${spot.dish_highlights.length} dishes (${autoVerifiedCount} auto-verified${toConfirmCount > 0 ? `, ${toConfirmCount} to check` : ""}) · Kept ${vibeCount} vibe shots${autoAppliedCover ? " · Applied cover" : ""} (${data.modelUsed || "decisions"}).`,
       });
     } catch (err: any) {
       setWorkflowToast({
@@ -885,7 +950,29 @@ export function SeedingCandidateCard({
   const verifiedDishesCount = spot.dish_highlights.filter(
     (d) => d.is_verified_food_photo && isValidFoodPhoto(d.dish_image)
   ).length;
+  const confirmableMatchedDishes = spot.dish_highlights.filter(
+    (d) =>
+      !d.is_verified_food_photo &&
+      isValidFoodPhoto(d.dish_image) &&
+      !isDeliveryAppImageUrl(d.dish_image)
+  );
+  const missingPhotoDishesCount = spot.dish_highlights.filter(
+    (d) => !isValidFoodPhoto(d.dish_image) || isDeliveryAppImageUrl(d.dish_image)
+  ).length;
   const unverifiedDishesCount = spot.dish_highlights.length - verifiedDishesCount;
+
+  const handleConfirmAllMatched = async () => {
+    if (confirmableMatchedDishes.length === 0) return;
+    const confirmIds = new Set(confirmableMatchedDishes.map((d) => d.id));
+    const nextDishes = spot.dish_highlights.map((d) =>
+      confirmIds.has(d.id) ? { ...d, is_verified_food_photo: true } : d
+    );
+    await onUpdateSpot(spot.id, { dish_highlights: nextDishes });
+    setWorkflowToast({
+      type: "success",
+      message: `Confirmed ${confirmableMatchedDishes.length} matched dish photo(s).`,
+    });
+  };
 
   const allDishesVerified =
     spot.dish_highlights.length > 0 &&
@@ -1050,9 +1137,11 @@ export function SeedingCandidateCard({
             <div className="grid h-full w-full place-items-center">
               <SmakrFoodIcon
                 name={
-                  resolveCustomIconKey(spot.icon) ||
-                  resolveCustomIconKey(spot.food_category) ||
-                  taxonomy.spotKind
+                  isCustomIconUrl(spot.icon)
+                    ? spot.icon
+                    : resolveCustomIconKey(spot.icon) ||
+                      resolveCustomIconKey(spot.food_category) ||
+                      taxonomy.spotKind
                 }
                 className="h-7 w-7 object-contain"
               />
@@ -1090,19 +1179,23 @@ export function SeedingCandidateCard({
               ⚠️ {deliveryDishesCount} WOLT
             </span>
           )}
-          {!isPopupSpot && spot.verification_status !== "rejected" && (
+          {!isPopupSpot && spot.verification_status !== "rejected" && spot.dish_highlights.length > 0 && (
             <span
-              title={`${verifiedDishesCount} verified out of 3 target dishes`}
+              title={`${verifiedDishesCount} verified out of ${spot.dish_highlights.length} dishes`}
               className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-bold tabular-nums ${
-                verifiedDishesCount >= 3
+                verifiedDishesCount === spot.dish_highlights.length
                   ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : confirmableMatchedDishes.length > 0 && missingPhotoDishesCount === 0
+                  ? "border-sky-200 bg-sky-50 text-sky-800"
                   : "border-amber-200 bg-amber-50 text-amber-800"
               }`}
             >
-              <span>{verifiedDishesCount}/3 dishes</span>
+              <span>
+                {verifiedDishesCount}/{spot.dish_highlights.length} dishes
+              </span>
               {unverifiedDishesCount > 0 && (
                 <span className="hidden xs:inline text-[#E84A27] font-extrabold">
-                  · {unverifiedDishesCount} to confirm
+                  · {confirmableMatchedDishes.length > 0 ? `${confirmableMatchedDishes.length} to confirm` : `${missingPhotoDishesCount} missing`}
                 </span>
               )}
             </span>
@@ -1146,37 +1239,33 @@ export function SeedingCandidateCard({
           <div className="flex flex-wrap items-center gap-1.5 border-t border-[#EAE5DC] bg-[#FAF7F2] px-3 py-2.5 animate-in fade-in-0 duration-150">
             <button
               type="button"
-              onClick={() => void handlePullWebAndSitePhotos()}
-              disabled={isPullingWebPhotos}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-teal-700 px-3 text-[11px] font-bold text-white transition-colors hover:bg-teal-800 disabled:opacity-50 cursor-pointer shadow-2xs"
-              title="Scrape restaurant website + run targeted per-dish web searches (Wolt/Foodora excluded)"
+              onClick={() => void handleVisionAutoMatch()}
+              disabled={isVisionMatching}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E84A27] px-3.5 text-[11px] font-bold text-white transition-colors hover:bg-[#d03d1b] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
+              title="Run Decisions API 3-tier waterfall (Google Maps -> Official Website -> Clean Web) and match cover + dishes"
             >
-              <Globe className={`h-3.5 w-3.5 ${isPullingWebPhotos ? "animate-spin" : ""}`} />
-              {isPullingWebPhotos ? "Pulling Web..." : "🌐 Pull Web & Site Photos"}
+              <Sparkles className={`h-3.5 w-3.5 ${isVisionMatching ? "animate-spin" : ""}`} />
+              {isVisionMatching ? "Matching..." : "Auto-Match Photos"}
             </button>
             <button
               type="button"
               onClick={() => void handleFetchFoodPhotos()}
               disabled={isFetchingFoodPhotos}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#181615] px-3 text-[11px] font-bold text-white transition-colors hover:bg-[#E84A27] disabled:opacity-50 cursor-pointer"
-              title="Fetch clean Food & drink + Entrance/Interior photos (SerpApi Maps or Google Places fallback)"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DDD6C9] bg-white px-3 text-[11px] font-bold text-[#181615] transition-colors hover:border-[#E84A27]/40 hover:text-[#E84A27] disabled:opacity-50 cursor-pointer"
+              title="Pull additional Google Maps / SerpApi photos into the pool"
             >
               <Camera className={`h-3.5 w-3.5 ${isFetchingFoodPhotos ? "animate-spin" : ""}`} />
-              {isFetchingFoodPhotos ? "Fetching..." : "Fetch Photos (Food + Vibe)"}
+              {isFetchingFoodPhotos ? "Fetching..." : "More Google"}
             </button>
             <button
               type="button"
-              onClick={() => void handleVisionAutoMatch()}
-              disabled={isVisionMatching || combinedPoolPhotos.length === 0}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E84A27] px-3 text-[11px] font-bold text-white transition-colors hover:bg-[#d03d1b] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
-              title={
-                combinedPoolPhotos.length === 0
-                  ? "Fetch photos first before running Vision Auto-Match"
-                  : "Classify Food / Vibe / Junk, auto-match dishes, and recommend venue cover & gallery"
-              }
+              onClick={() => void handlePullWebAndSitePhotos()}
+              disabled={isPullingWebPhotos}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DDD6C9] bg-white px-3 text-[11px] font-bold text-[#181615] transition-colors hover:border-teal-600/40 hover:text-teal-800 disabled:opacity-50 cursor-pointer"
+              title="Manually scrape official website + targeted per-dish web searches (Wolt/Foodora excluded)"
             >
-              <Sparkles className={`h-3.5 w-3.5 ${isVisionMatching ? "animate-spin" : ""}`} />
-              {isVisionMatching ? "Matching..." : "✨ Vision Auto-Match"}
+              <Globe className={`h-3.5 w-3.5 text-teal-700 ${isPullingWebPhotos ? "animate-spin" : ""}`} />
+              {isPullingWebPhotos ? "Pulling..." : "Site & Web"}
             </button>
             <button
               type="button"
@@ -1223,6 +1312,16 @@ export function SeedingCandidateCard({
                 )}
               </span>
               Pin
+            </button>
+            <button
+              type="button"
+              disabled={isCreatingIcon}
+              onClick={handleCreateCustomIcon}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DDD6C9] bg-white px-3 text-[11px] font-bold text-[#181615] transition-colors hover:border-[#E84A27]/40 hover:text-[#E84A27] disabled:opacity-50 cursor-pointer"
+              title="Generate a unique transparent food icon from this spot's dish photo"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#E84A27]" />
+              <span>{isCreatingIcon ? "Creating..." : "Create Icon"}</span>
             </button>
             {isPopupSpot && instagramUrl && (
               <a
@@ -2331,20 +2430,35 @@ export function SeedingCandidateCard({
                   {/* Vision Confidence & Visual Proof Strip */}
                   {(typeof dish.vision_confidence === "number" || dish.vision_reason || isDeliveryPhoto) && (
                     <div className="px-3 py-1.5 bg-white border-t border-[#EAE5DC] flex flex-wrap items-center gap-1.5 text-[10.5px]">
-                      {isDeliveryPhoto && (
+                      {isDeliveryPhoto ? (
                         <span className="px-1.5 py-0.5 rounded-md bg-rose-600 text-white font-black text-[9.5px]">
-                          {dishSource === "foodora" ? "⚠️ FOODORA" : "⚠️ WOLT"}
+                          {dishSource === "foodora" ? "FOODORA — REPLACE" : "WOLT — REPLACE"}
                         </span>
-                      )}
+                      ) : dishSource === "web_search" ? (
+                        <span className="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[9.5px]">
+                          Web — verify copyright
+                        </span>
+                      ) : dishSource === "website" ? (
+                        <span className="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 font-bold text-[9.5px]">
+                          Website
+                        </span>
+                      ) : dishSource === "google" || dishSource === "serpapi_maps" ? (
+                        <span className="px-1.5 py-0.5 rounded-md bg-zinc-100 text-zinc-700 border border-zinc-200 font-bold text-[9.5px]">
+                          Google
+                        </span>
+                      ) : null}
                       {typeof dish.vision_confidence === "number" && dish.vision_confidence > 0 && (
                         <span
                           className={`px-1.5 py-0.5 rounded-md font-black tabular-nums text-[10px] ${
-                            dish.vision_confidence >= 80
+                            dish.vision_confidence >= 78 && dishSource !== "web_search"
                               ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
                               : "bg-amber-100 text-amber-800 border border-amber-200"
                           }`}
                         >
-                          {dish.vision_confidence}% {dish.vision_confidence >= 80 ? "match" : "check"}
+                          {dish.vision_confidence}%{" "}
+                          {dish.vision_confidence >= 78 && dishSource !== "web_search"
+                            ? "match"
+                            : "check"}
                         </span>
                       )}
                       {dish.vision_reason && (
@@ -2455,21 +2569,38 @@ export function SeedingCandidateCard({
 
           {/* ── CURATOR ACTIONS ── */}
           <div className="space-y-3 border-t border-[#EAE5DC] bg-[#FAF7F2] p-3.5 sm:p-5 animate-in fade-in-0 duration-200">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">
                 Review status
               </span>
-              {allDishesVerified ? (
-                <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Ready for production
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-700">
-                  <AlertTriangle className="h-3.5 w-3.5" />
-                  {spot.dish_highlights.filter((d) => !d.is_verified_food_photo).length} photo(s) missing
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {confirmableMatchedDishes.length > 0 && spot.verification_status !== "seeded" && (
+                  <button
+                    type="button"
+                    onClick={() => void handleConfirmAllMatched()}
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[10.5px] font-black text-white hover:bg-emerald-700 transition-colors cursor-pointer shadow-2xs"
+                  >
+                    <Check className="h-3 w-3" />
+                    Confirm All Matched ({confirmableMatchedDishes.length})
+                  </button>
+                )}
+                {allDishesVerified ? (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Ready for production
+                  </span>
+                ) : missingPhotoDishesCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-700">
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    {missingPhotoDishesCount} missing photo · {confirmableMatchedDishes.length} to confirm
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-sky-800">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {confirmableMatchedDishes.length} matched — confirm to go live
+                  </span>
+                )}
+              </div>
             </div>
 
             {spot.verification_status === "seeded" ? (

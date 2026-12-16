@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Check,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  FlaskConical,
   MapPin,
   RotateCcw,
   Sparkles,
@@ -19,6 +21,11 @@ interface ScoutTabProps {
     id: string,
     patch: { status?: ScoutCandidate["status"]; reviewer_note?: string }
   ) => Promise<void>;
+  onEnrichToSeedingLab: (
+    candidateId?: string,
+    customIconCandidateIds?: string[]
+  ) => Promise<void>;
+  enrichingKey: string | null;
 }
 
 const FILTERS: Array<{ id: ScoutCandidate["status"]; label: string }> = [
@@ -28,13 +35,33 @@ const FILTERS: Array<{ id: ScoutCandidate["status"]; label: string }> = [
   { id: "dismissed", label: "Dismissed" },
 ];
 
-export function ScoutTab({ candidates, onUpdateCandidate }: ScoutTabProps) {
-  const [filter, setFilter] = useState<ScoutCandidate["status"]>("pending");
+export function ScoutTab({
+  candidates,
+  onUpdateCandidate,
+  onEnrichToSeedingLab,
+  enrichingKey,
+}: ScoutTabProps) {
+  const [filter, setFilter] = useState<ScoutCandidate["status"]>(() => {
+    const hasPending = candidates.some((c) => c.status === "pending");
+    if (hasPending) return "pending";
+    const hasApproved = candidates.some((c) => c.status === "approved");
+    return hasApproved ? "approved" : "pending";
+  });
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [photoIndex, setPhotoIndex] = useState<Record<string, number>>({});
+  const [customIconIds, setCustomIconIds] = useState<Record<string, boolean>>({});
+
+  const selectedCustomIconList = Object.keys(customIconIds).filter((id) => customIconIds[id]);
+
+  function toggleCustomIcon(id: string) {
+    setCustomIconIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
 
   const visible = candidates.filter((c) => c.status === filter);
+  const approvedReadyCount = candidates.filter(
+    (c) => c.status === "approved" && !c.seeded_venue_id?.startsWith("seeding-lab:")
+  ).length;
 
   async function handleAction(
     candidate: ScoutCandidate,
@@ -75,9 +102,26 @@ export function ScoutTab({ candidates, onUpdateCandidate }: ScoutTabProps) {
             );
           })}
         </div>
-        <p className="text-xs font-medium text-[#6E5C52]">
-          Approve spots you want finished and seeded to Smakr
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {approvedReadyCount > 0 && (
+            <button
+              type="button"
+              disabled={enrichingKey !== null}
+              onClick={() => void onEnrichToSeedingLab(undefined, selectedCustomIconList)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#e84a27] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#d23f1e] disabled:opacity-50 transition-colors"
+            >
+              <FlaskConical className="w-3.5 h-3.5" />
+              <span>
+                {enrichingKey === "all"
+                  ? "Enriching all..."
+                  : `Send All Approved to Seeding Lab (${approvedReadyCount})`}
+              </span>
+            </button>
+          )}
+          <p className="text-xs font-medium text-[#6E5C52]">
+            Approve spots you want finished and seeded to Smakr
+          </p>
+        </div>
       </div>
 
       {visible.length === 0 ? (
@@ -275,6 +319,18 @@ export function ScoutTab({ candidates, onUpdateCandidate }: ScoutTabProps) {
                       className="w-full rounded-2xl bg-[#FFFCF6] border border-black/[0.08] px-3 py-2 text-xs text-[#2B1810] placeholder:text-[#6E5C52]/60 focus:outline-none focus:border-[#e84a27]"
                     />
 
+                    {item.status === "approved" && !item.seeded_venue_id?.startsWith("seeding-lab:") && (
+                      <label className="flex items-center gap-2 text-xs font-semibold text-[#2B1810] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(customIconIds[item.id])}
+                          onChange={() => toggleCustomIcon(item.id)}
+                          className="h-4 w-4 rounded border-black/20 accent-[#e84a27]"
+                        />
+                        <span>Create custom icon on enrich</span>
+                      </label>
+                    )}
+
                     <div className="flex flex-wrap items-center gap-2">
                       {item.status !== "approved" && item.status !== "seeded" && (
                         <button
@@ -287,6 +343,38 @@ export function ScoutTab({ candidates, onUpdateCandidate }: ScoutTabProps) {
                           <span>Approve</span>
                         </button>
                       )}
+                      {item.status === "approved" &&
+                        (item.seeded_venue_id?.startsWith("seeding-lab:") ? (
+                          <div className="flex-1 flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1.5 text-[11px] font-bold text-emerald-900">
+                              <Check className="w-3 h-3" />
+                              <span>In Seeding Lab</span>
+                            </span>
+                            <Link
+                              href="/admin/seeding-lab?from=automations&queue=automations"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#2B1810] px-3.5 py-1.5 text-xs font-bold text-[#FAF7F2] hover:opacity-90 transition-opacity"
+                            >
+                              <span>Open in Seeding Lab &rarr;</span>
+                            </Link>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={enrichingKey !== null}
+                            onClick={() =>
+                              void onEnrichToSeedingLab(
+                                item.id,
+                                customIconIds[item.id] ? [item.id] : []
+                              )
+                            }
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#e84a27] px-4 py-2 text-xs font-bold text-white hover:bg-[#d23f1e] disabled:opacity-50 transition-colors"
+                          >
+                            <FlaskConical className="w-3.5 h-3.5" />
+                            <span>
+                              {enrichingKey === item.id ? "Enriching..." : "Send to Seeding Lab"}
+                            </span>
+                          </button>
+                        ))}
                       {item.status !== "dismissed" && (
                         <button
                           type="button"

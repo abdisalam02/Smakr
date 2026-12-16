@@ -924,7 +924,7 @@ export function FeedFilterBar({ compact = false, onExpandedChange }: FeedFilterB
                           <div
                             className={`w-11 h-11 relative rounded-full flex items-center justify-center transition-all duration-200 ${
                               isSelected
-                                ? "bg-[#e84a27]/12 ring-2 ring-[#e84a27]/25 scale-108"
+                                ? "bg-[#e84a27]/15 ring-2 ring-[#e84a27]/25 scale-108"
                                 : "hover:scale-105"
                             }`}
                           >

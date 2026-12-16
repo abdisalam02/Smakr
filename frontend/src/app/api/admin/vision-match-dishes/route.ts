@@ -5,9 +5,17 @@ import sharp from "sharp";
 import { requireAdmin } from "@/app/api/admin/_auth";
 import { captureGeminiGeneration, createAiTraceId } from "@/lib/posthog-ai";
 import {
+  detectImageSource,
   isDeliveryAppImageUrl,
+  type DishImageSource,
   type PhotoVisionBucket,
 } from "@/lib/admin/imageSource";
+import { matchSpotPhotosWithDecisions } from "@/lib/admin/decisionsVisionMatch";
+import { ingestGooglePhotoToSupabase } from "@/lib/storage/ingestGooglePhoto";
+import {
+  scrapeOfficialWebsitePhotos,
+  searchCleanWebDishImages,
+} from "@/lib/admin/photoFallbackSources";
 
 export const runtime = "nodejs";
 
@@ -31,23 +39,110 @@ interface VisionMatchItem {
   visual_reason: string;
 }
 
-function resolveGeminiApiKey(): string {
-  const fromEnv =
-    process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || "";
-  if (fromEnv.trim()) return fromEnv.trim();
+async function fetchSafeGooglePhotosForSpot(options: {
+  spotName: string;
+  neighborhood?: string;
+  googlePlaceId?: string;
+}): Promise<{ photos: string[]; websiteUri?: string }> {
+  const googleKey = resolveServerEnv("GOOGLE_PLACES_API_KEY");
+  if (!googleKey) return { photos: [] };
+
+  let place: { photos?: Array<{ name?: string }>; websiteUri?: string } | null = null;
+  if (options.googlePlaceId?.trim()) {
+    try {
+      const res = await fetch(
+        `https://places.googleapis.com/v1/places/${encodeURIComponent(options.googlePlaceId.trim())}`,
+        {
+          headers: {
+            "X-Goog-Api-Key": googleKey,
+            "X-Goog-FieldMask": "photos,websiteUri",
+          },
+          signal: AbortSignal.timeout(8000),
+          cache: "no-store",
+        }
+      );
+      if (res.ok) place = await res.json();
+    } catch {
+      // fall through to text search
+    }
+  }
+
+  if (!place) {
+    try {
+      const textQuery = `${options.spotName} ${options.neighborhood || ""} Oslo Norway`.trim();
+      const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
+        method: "POST",
+        headers: {
+          "X-Goog-Api-Key": googleKey,
+          "X-Goog-FieldMask": "places.photos,places.websiteUri",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          textQuery,
+          languageCode: "en",
+          regionCode: "NO",
+          locationBias: {
+            circle: {
+              center: { latitude: 59.9139, longitude: 10.7522 },
+              radius: 12000,
+            },
+          },
+        }),
+        signal: AbortSignal.timeout(8000),
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        place = Array.isArray(data?.places) && data.places[0] ? data.places[0] : null;
+      }
+    } catch {
+      return { photos: [] };
+    }
+  }
+
+  const photoNames = Array.isArray(place?.photos)
+    ? place.photos
+        .slice(0, 10)
+        .map((p) => p?.name)
+        .filter((n): n is string => typeof n === "string" && n.startsWith("places/"))
+    : [];
+
+  const cachedUrls: string[] = [];
+  for (const ref of photoNames) {
+    const cdnUrl = await ingestGooglePhotoToSupabase(ref, "google-cache");
+    if (cdnUrl && cdnUrl.startsWith("http")) cachedUrls.push(cdnUrl);
+  }
+
+  return {
+    photos: cachedUrls,
+    websiteUri: typeof place?.websiteUri === "string" ? place.websiteUri : undefined,
+  };
+}
+
+function resolveServerEnv(keyName: string): string {
+  const fromEnv = process.env[keyName];
+  if (fromEnv && fromEnv.trim()) return fromEnv.trim();
   try {
-    const envPath = path.join(process.cwd(), ".env.local");
-    const content = fs.readFileSync(envPath, "utf8");
-    const match =
-      content.match(/^GEMINI_API_KEY=(.+)$/m) ||
-      content.match(/^GOOGLE_GENERATIVE_AI_API_KEY=(.+)$/m);
-    if (match?.[1]) {
-      return match[1].trim().replace(/^["']|["']$/g, "");
+    for (const candidate of [
+      path.join(process.cwd(), ".env.local"),
+      path.join(process.cwd(), "frontend", ".env.local"),
+    ]) {
+      if (!fs.existsSync(candidate)) continue;
+      const content = fs.readFileSync(candidate, "utf8");
+      const m = content.match(new RegExp(`^${keyName}=(.+)$`, "m"));
+      if (m?.[1]) return m[1].trim().replace(/^["']|["']$/g, "");
     }
   } catch {
-    // ignore fs errors on read-only runtimes
+    // ignore read errors
   }
   return "";
+}
+
+function resolveGeminiApiKey(): string {
+  return (
+    resolveServerEnv("GEMINI_API_KEY") ||
+    resolveServerEnv("GOOGLE_GENERATIVE_AI_API_KEY")
+  );
 }
 
 function resolveLocalPublicFile(relUrl: string): string | null {
@@ -251,6 +346,9 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as {
       spotId?: string;
       spotName?: string;
+      neighborhood?: string;
+      googlePlaceId?: string;
+      websiteUri?: string;
       dishes?: InputDish[];
       candidatePhotos?: string[];
     };
@@ -274,14 +372,196 @@ export async function POST(req: NextRequest) {
       dedupedSafe.push(trimmed);
     }
 
+    // Self-heal when pool is empty or only contained Wolt/Foodora URLs (e.g. Jungel Pizza)
+    const newCandidatePhotos: string[] = [];
+    let resolvedWebsiteUri = body.websiteUri?.trim() || "";
+    if (dedupedSafe.length === 0) {
+      const fetchedGoogle = await fetchSafeGooglePhotosForSpot({
+        spotName,
+        neighborhood: body.neighborhood,
+        googlePlaceId: body.googlePlaceId,
+      });
+      if (!resolvedWebsiteUri && fetchedGoogle.websiteUri) {
+        resolvedWebsiteUri = fetchedGoogle.websiteUri;
+      }
+      for (const u of fetchedGoogle.photos) {
+        if (!seen.has(u)) {
+          seen.add(u);
+          dedupedSafe.push(u);
+          newCandidatePhotos.push(u);
+        }
+      }
+    }
+
     const toEvaluate = dedupedSafe.slice(0, MAX_CANDIDATES_PER_SPOT);
+
+    // Fast path: Gemini Decisions API 3-tier waterfall (Google Maps -> Official Site -> Clean Web Fallback)
+    try {
+      let baseResult =
+        toEvaluate.length > 0
+          ? await matchSpotPhotosWithDecisions({
+              spotName,
+              dishes,
+              candidatePhotos: toEvaluate,
+              origin: req.nextUrl.origin,
+              apiKey,
+              photoSourceHint: "google",
+              minMatchProb: 0.58,
+              maxPhotos: MAX_CANDIDATES_PER_SPOT,
+            })
+          : null;
+
+      const finalMatchMap = new Map<
+        string,
+        {
+          dish_id: string;
+          matched_index: number | null;
+          matched_url: string | null;
+          confidence: number;
+          visual_reason: string;
+          image_source?: DishImageSource;
+          is_web_fallback?: boolean;
+        }
+      >();
+      const photoTags = { ...(baseResult?.photoTags || {}) };
+      const photoDescriptions = { ...(baseResult?.photoDescriptions || {}) };
+      const foodUrls = [...(baseResult?.foodUrls || [])];
+      const venueVibeUrls = [...(baseResult?.venueVibeUrls || [])];
+      const junkUrls = [...(baseResult?.junkUrls || [])];
+      const evaluatedPhotos = [...(baseResult?.evaluatedPhotos || [])];
+      let modelUsed = baseResult?.modelUsed || "gemini-decision-2";
+
+      for (const m of baseResult?.matches || []) {
+        const src = m.matched_url ? detectImageSource(m.matched_url) : undefined;
+        finalMatchMap.set(m.dish_id, {
+          ...m,
+          ...(m.matched_url
+            ? { image_source: src || "google", is_web_fallback: src === "web_search" }
+            : {}),
+        });
+      }
+
+      // Tier 2: Official venue website for remaining unmatched dishes
+      const missingAfterTier1 = dishes.filter((d) => !finalMatchMap.get(d.id)?.matched_url);
+      if (missingAfterTier1.length > 0 && resolvedWebsiteUri) {
+        const siteUrls = await scrapeOfficialWebsitePhotos(resolvedWebsiteUri, 8);
+        if (siteUrls.length > 0) {
+          const tier2 = await matchSpotPhotosWithDecisions({
+            spotName,
+            dishes: missingAfterTier1,
+            candidatePhotos: siteUrls,
+            origin: req.nextUrl.origin,
+            apiKey,
+            photoSourceHint: "website",
+            minMatchProb: 0.62,
+            maxPhotos: 8,
+          });
+          modelUsed = tier2.modelUsed || modelUsed;
+          for (const u of [...tier2.foodUrls, ...tier2.venueVibeUrls]) {
+            if (tier2.photoTags[u]) photoTags[u] = tier2.photoTags[u];
+            if (!newCandidatePhotos.includes(u)) newCandidatePhotos.push(u);
+            if (!evaluatedPhotos.includes(u)) evaluatedPhotos.push(u);
+          }
+          for (const u of tier2.foodUrls) if (!foodUrls.includes(u)) foodUrls.push(u);
+          for (const u of tier2.venueVibeUrls) if (!venueVibeUrls.includes(u)) venueVibeUrls.push(u);
+
+          for (const m of tier2.matches) {
+            if (!m.matched_url || m.confidence < 62) continue;
+            finalMatchMap.set(m.dish_id, {
+              ...m,
+              image_source: "website",
+              is_web_fallback: false,
+            });
+          }
+          if (!baseResult?.recommendedCover?.url && tier2.recommendedCover.url) {
+            baseResult = {
+              ...(baseResult || tier2),
+              recommendedCover: tier2.recommendedCover,
+              rankedGalleryUrls: tier2.rankedGalleryUrls,
+            };
+          }
+        }
+      }
+
+      // Tier 3: Clean Web fallback (last resort, flagged for curator copyright verification)
+      const missingAfterTier2 = dishes
+        .filter((d) => !finalMatchMap.get(d.id)?.matched_url)
+        .slice(0, 3);
+      for (const dish of missingAfterTier2) {
+        const webUrls = await searchCleanWebDishImages(spotName, dish.dish_name, 4);
+        if (webUrls.length === 0) continue;
+        const tier3 = await matchSpotPhotosWithDecisions({
+          spotName,
+          dishes: [dish],
+          candidatePhotos: webUrls,
+          origin: req.nextUrl.origin,
+          apiKey,
+          photoSourceHint: "web_search",
+          minMatchProb: 0.72,
+          maxPhotos: 4,
+        });
+        modelUsed = tier3.modelUsed || modelUsed;
+        const m = tier3.matches[0];
+        if (m?.matched_url && m.confidence >= 72) {
+          finalMatchMap.set(dish.id, {
+            ...m,
+            visual_reason: `Web fallback (verify copyright) · ${m.visual_reason}`,
+            image_source: "web_search",
+            is_web_fallback: true,
+          });
+          if (tier3.photoTags[m.matched_url]) photoTags[m.matched_url] = tier3.photoTags[m.matched_url];
+          if (!newCandidatePhotos.includes(m.matched_url)) newCandidatePhotos.push(m.matched_url);
+          if (!evaluatedPhotos.includes(m.matched_url)) evaluatedPhotos.push(m.matched_url);
+          if (!foodUrls.includes(m.matched_url)) foodUrls.push(m.matched_url);
+        }
+      }
+
+      if (evaluatedPhotos.length > 0) {
+        return NextResponse.json({
+          success: true,
+          matches: dishes.map(
+            (d) =>
+              finalMatchMap.get(d.id) || {
+                dish_id: d.id,
+                matched_index: null,
+                matched_url: null,
+                confidence: 0,
+                visual_reason: "No matching dish photo found across Google, site, or clean web.",
+              }
+          ),
+          foodIndices: baseResult?.foodIndices || [],
+          venueVibeIndices: baseResult?.venueVibeIndices || [],
+          junkIndices: baseResult?.junkIndices || [],
+          nonFoodIndices: baseResult?.nonFoodIndices || [],
+          recommendedCover: baseResult?.recommendedCover || { index: null, url: null, reason: "" },
+          rankedGalleryIndices: baseResult?.rankedGalleryIndices || [],
+          rankedGalleryUrls: baseResult?.rankedGalleryUrls || [],
+          foodUrls,
+          venueVibeUrls,
+          junkUrls,
+          photoDescriptions,
+          photoTags,
+          evaluatedPhotos,
+          newCandidatePhotos,
+          websiteUri: resolvedWebsiteUri || undefined,
+          skippedDeliveryCount: skippedDeliveryCount + (baseResult?.skippedDeliveryCount || 0),
+          modelUsed,
+        });
+      }
+    } catch (decisionErr) {
+      console.warn(
+        "[vision-match-dishes] Decisions API fallback to gemini-3.8-flash:",
+        decisionErr instanceof Error ? decisionErr.message : decisionErr
+      );
+    }
+
     if (toEvaluate.length === 0) {
       return NextResponse.json(
         {
           error:
             skippedDeliveryCount > 0
-              ? "All candidate photos are from Wolt/Foodora and were skipped. Fetch Google Maps / SerpApi photos first."
-              : "No candidate photos available to analyze. Click Fetch Photos first.",
+              ? "Skipped Wolt/Foodora photos and could not find clean replacement photos on Google Maps, official site, or clean web search."
+              : "No candidate photos available to analyze. Try Pull Web or Fetch Photos.",
         },
         { status: 400 }
       );

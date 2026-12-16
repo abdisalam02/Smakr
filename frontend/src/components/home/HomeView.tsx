@@ -33,6 +33,7 @@ import { WINTER_THEME_ENABLED } from "@/lib/seasonalTheme";
 import { motion, AnimatePresence } from "motion/react";
 import { Utensils } from "lucide-react";
 import type { FoodPost, Venue, WeeklyPick } from "@/types";
+import type { ActiveEditorialShelf } from "@/lib/supabase/serverData";
 import { isVisibleInFeed, getPopupUrgencyScore, isPopupVenue, resolvePopupLifecycle } from "@/lib/popupUtils";
 import { getVenueLiveOpenStatus } from "@/lib/openingHours";
 import { resolveEntityTaxonomy } from "@/lib/taxonomy";
@@ -159,6 +160,49 @@ export interface HomeInitialData {
   venues: Venue[];
   foodPosts: FoodPost[];
   weeklyPick: WeeklyPick;
+  editorialShelves?: ActiveEditorialShelf[];
+}
+
+function resolveEditorialShelfPosts(
+  shelf: ActiveEditorialShelf,
+  posts: FoodPost[],
+  venueById: Map<string, Venue>
+): FoodPost[] {
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  if (shelf.post_ids.length > 0) {
+    const explicit = shelf.post_ids
+      .map((id) => byId.get(id))
+      .filter((p): p is FoodPost => Boolean(p));
+    if (explicit.length > 0) return explicit.slice(0, 8);
+  }
+  if (shelf.venue_ids.length > 0) {
+    const picked: FoodPost[] = [];
+    const wanted = new Set(shelf.venue_ids);
+    const seenVenue = new Set<string>();
+    for (const p of posts) {
+      if (wanted.has(p.spot_id) && !seenVenue.has(p.spot_id)) {
+        seenVenue.add(p.spot_id);
+        picked.push(p);
+      }
+    }
+    if (picked.length > 0) return picked.slice(0, 8);
+  }
+
+  const seasonalPattern =
+    /cocoa|kakao|waffle|vaffel|porridge|grøt|risgrøt|churro|chai|ramen|bolle|kardemomme|lussekatt|cinnamon|kanel|winter|vinter|christmas|jul|warm|matcha/i;
+  const picked: FoodPost[] = [];
+  const seenVenue = new Set<string>();
+  for (const p of posts) {
+    if (seenVenue.has(p.spot_id)) continue;
+    const v = venueById.get(p.spot_id);
+    const text = `${p.dish_name} ${p.review_text || ""} ${p.category || ""} ${v?.name || ""}`;
+    if (seasonalPattern.test(text)) {
+      seenVenue.add(p.spot_id);
+      picked.push(p);
+    }
+    if (picked.length >= 8) break;
+  }
+  return picked;
 }
 
 let hasPlayedBootThisLoad = false;
@@ -1034,6 +1078,70 @@ export function HomeView({
         {/* 3. Vertical 2-Col Grid — Row 1 */}
         {renderRow(rowAfterHero)}
 
+        {/* 3b. Active Editorial / Seasonal Feed Shelves toggled live from Automations Hub */}
+        {(initialData.editorialShelves ?? []).map((shelf) => {
+          const shelfPosts = resolveEditorialShelfPosts(shelf, filteredPosts, venueById);
+          return (
+            <React.Fragment key={`editorial-shelf-${shelf.id}`}>
+              {renderSwimlane(
+                shelf.title,
+                shelf.subtitle || shelf.season_tag || "Seasonal picks across Oslo.",
+                shelfPosts.map((post) => {
+                  const v = venueById.get(post.spot_id) ?? null;
+                  const loc = formatOsloLocation(v?.address || post.spot_address, v?.city);
+                  const neighborhood = (
+                    loc.neighborhood ||
+                    (v?.neighborhood && v.neighborhood !== "all" ? v.neighborhood : post.spot_neighborhood) ||
+                    "Oslo"
+                  )
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+                  return (
+                    <div
+                      key={`shelf-${shelf.id}-${post.id}`}
+                      data-lane-card="true"
+                      className="w-[210px] shrink-0 snap-start flex flex-col will-change-transform"
+                    >
+                      <div className="w-full h-[205px]">
+                        <FoodPostCard
+                          post={post}
+                          index={0}
+                          compact
+                          fillHeight
+                          cleanPhoto
+                          hideTopTag
+                          trackSource="feed"
+                          linkedVenue={v}
+                        />
+                      </div>
+                      <div
+                        data-lane-footer="true"
+                        className="mt-2 px-1 space-y-0.5 transition-opacity duration-150"
+                      >
+                        <p className="font-display text-[13.5px] font-bold text-[#181615] dark:text-white leading-snug line-clamp-2">
+                          {post.dish_name}
+                        </p>
+                        <p className="text-[11px] font-semibold text-[#181615]/70 dark:text-zinc-300 truncate">
+                          <span>{v?.name || post.spot_name}</span>
+                          {typeof post.price_nok === "number" && post.price_nok > 0 && (
+                            <span className="text-[#E84A27] font-bold"> · {post.price_nok} kr</span>
+                          )}
+                        </p>
+                        <p className="text-[10.5px] font-medium text-[#181615]/55 dark:text-zinc-400 truncate">
+                          {neighborhood}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                }),
+                shelfPosts.length > 0,
+                1
+              )}
+            </React.Fragment>
+          );
+        })}
+
         {/* 4a. Compact Bare-Background Oslo Foodies Callout Row */}
         <FoodieCalloutCard />
 
@@ -1164,6 +1272,7 @@ export function HomeView({
     popupVenues,
     featuredKitchens,
     topPostByVenueId,
+    initialData.editorialShelves,
     resetAllFilters,
     setFeedCategory,
   ]);
